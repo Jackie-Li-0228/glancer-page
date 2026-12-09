@@ -179,8 +179,8 @@ fetch('data/hero_tower.json').then(r => r.json()).then(d => {
   const loop = () => { render(video.currentTime || 0); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 });
-if (reduced) { video.pause(); video.currentTime = 25.2; }
-else {
+// The hero clip plays even with reduced motion on: it is the main content, not decoration.
+{
   // The hero clip must start on its own. A single play() call can be rejected or dropped
   // (slow first load, background tab, Safari power saving), so keep asking until it plays.
   const startAt = performance.now() + 1300;          // start after the title intro
