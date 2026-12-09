@@ -42,8 +42,7 @@ body {
 }
 
 /* ---------- hero ---------- */
-.hero { padding-top: 88px; text-align: center; }
-.kicker { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--sub); margin: 0 0 22px; }
+.hero { padding-top: 104px; text-align: center; }
 .title {
   font-family: var(--serif); font-weight: 400; letter-spacing: -0.015em;
   font-variation-settings: "opsz" 72;
@@ -486,7 +485,6 @@ body {
 /* ---------- entrance motion ---------- */
 @keyframes up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .hero > * { opacity: 0; animation: up .8s cubic-bezier(.2,.7,.2,1) forwards; }
-.hero .kicker { animation-delay: .05s; }
 .hero .title .line:nth-child(1) { opacity: 0; animation: up .9s cubic-bezier(.2,.7,.2,1) .15s forwards; }
 .hero .title .line:nth-child(2) { opacity: 0; animation: up .9s cubic-bezier(.2,.7,.2,1) .35s forwards; }
 .hero .title { opacity: 1; animation: none; }
