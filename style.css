@@ -144,14 +144,14 @@ body {
 .stat-cap { font-size: 13.5px; color: var(--sub); margin-top: 8px; line-height: 1.45; }
 
 /* ---------- divider ---------- */
-.divider { margin-top: 120px; margin-bottom: 28px; }
+.divider { margin-top: 84px; margin-bottom: 30px; }   /* ruler closes the previous chapter; clear gap before the new heading */
 .divider-ruler { width: 100%; height: 34px; display: block; overflow: visible; }
 .divider-ruler .tk { stroke: var(--rule); stroke-width: 1.4; transition: stroke .25s; }
 .divider-ruler .tk.big { stroke-width: 1.6; }
 .divider.lit .divider-ruler .tk.past { stroke: var(--glancer); }
 .divider-ruler .flag { opacity: 0; transition: opacity .3s, transform .3s; transform: translateY(6px); }
 .divider.lit .divider-ruler .flag { opacity: 1; transform: none; }
-.divider-head { max-width: 860px; margin: 18px auto 0; padding: 0; display: flex; align-items: baseline; gap: 18px; }
+.divider-head { max-width: 860px; margin: 52px auto 0; padding: 0; display: flex; align-items: baseline; gap: 18px; }
 .divider-num { font-size: 13px; color: var(--glancer); }
 .divider h2 { font-family: var(--serif); font-weight: 400; font-variation-settings: "opsz" 72; font-size: 42px; line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
 
