@@ -588,6 +588,8 @@ body {
 #sumSvg .sp.base text { fill: var(--muted); }
 #sumSvg .sp.ours circle { fill: var(--glancer); }
 #sumSvg .sp.ours text { fill: var(--glancer); font-weight: 600; font-size: 13px; }
+#sumSvg .sp.ours.mid circle { fill: #7C86C8; }
+#sumSvg .sp.ours.mid text { font-weight: 500; font-size: 12px; }
 #sumSvg .sarrow { stroke: var(--glancer); stroke-width: 1.4; stroke-dasharray: 3 3; fill: none; opacity: 0; transition: opacity .4s .9s; }
 #sumSvg .sarrowhead { fill: var(--glancer); opacity: 0; transition: opacity .4s .9s; }
 #sumSvg.in .sarrow, #sumSvg.in .sarrowhead { opacity: .8; }

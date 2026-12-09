@@ -340,7 +340,11 @@ document.getElementById('perSet').addEventListener('toggle', e => {
   const avg = i => sets.reduce((a, x) => a + x.ba[i], 0) / sets.length;
   // MODELS order: 0-5 baselines, 6 base, 7 Glancer, 8 Glancer streaming
   const P = MODELS.map((m, i) => ({name: m[0].replace(/ [†‡]$/, ''), t: m[1], a: avg(i), kind: m[2] || 'other'}));
-  P[8].t = 0.029;
+  // accelerated builds at 256x256, BA on the same 7 sets (appendix, Tab. quality and speed at the training resolution)
+  const ACC = {single: [86.16, 95.25, 71.53, 76.50, 80.60, 94.12, 84.38], stream: [86.22, 95.00, 71.53, 76.83, 81.16, 93.38, 84.38]};
+  const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+  P[8] = {name: 'Glancer, streaming', t: 0.029, a: mean(ACC.stream)};
+  P.push({name: 'single query', t: 0.0524, a: mean(ACC.single)});
   const best = Math.max(...P.slice(0, 6).map(p => p.a));
   document.getElementById('sumAcc').textContent = P[7].a.toFixed(1);
   document.getElementById('sumAccVs').textContent = 'best baseline ' + best.toFixed(1);
@@ -360,16 +364,20 @@ document.getElementById('perSet').addEventListener('toggle', e => {
   const ya = el('text', {x: 12, y: (T + H - B) / 2, 'text-anchor': 'middle', class: 'sa', transform: `rotate(-90 12 ${(T + H - B) / 2})`}, svg);
   ya.textContent = 'avg. balanced accuracy (%)';
   // acceleration arrow, Glancer -> Glancer streaming
-  const g = P[7], gs = P[8];
-  el('path', {d: `M${X(g.t) - 9},${Y(g.a)} L${X(gs.t) + 12},${Y(gs.a)}`, class: 'sarrow'}, svg);
-  el('path', {d: `M${X(gs.t) + 12},${Y(gs.a)} l7,-4 l0,8 z`, class: 'sarrowhead', transform: `rotate(${Math.atan2(Y(g.a) - Y(gs.a), X(g.t) - X(gs.t)) * 180 / Math.PI} ${X(gs.t) + 12} ${Y(gs.a)})`}, svg);
+  // acceleration arrows: Glancer -> single query -> streaming
+  const arrow = (a, b) => {
+    el('path', {d: `M${X(a.t) - 9},${Y(a.a)} L${X(b.t) + 12},${Y(b.a)}`, class: 'sarrow'}, svg);
+    el('path', {d: `M${X(b.t) + 12},${Y(b.a)} l7,-4 l0,8 z`, class: 'sarrowhead', transform: `rotate(${Math.atan2(Y(a.a) - Y(b.a), X(a.t) - X(b.t)) * 180 / Math.PI} ${X(b.t) + 12} ${Y(b.a)})`}, svg);
+  };
+  arrow(P[7], P[9]); arrow(P[9], P[8]);
   P.forEach((p, i) => {
-    const cls = i >= 7 ? 'ours' : i === 6 ? 'base' : 'other';
+    const cls = i >= 7 ? 'ours' + (i === 9 ? ' mid' : '') : i === 6 ? 'base' : 'other';
     const gg = el('g', {class: 'sp ' + cls}, svg);
-    gg.style.transitionDelay = (i >= 7 ? 0.5 + (i - 7) * 0.5 : i * 0.06) + 's';
-    el('circle', {cx: X(p.t), cy: Y(p.a), r: i >= 7 ? 7 : 5}, gg);
+    gg.style.transitionDelay = (i >= 7 ? 0.5 + [0, 1, 0.5][i - 7] * 0.5 : i * 0.06) + 's';
+    el('circle', {cx: X(p.t), cy: Y(p.a), r: i === 9 ? 5.5 : i >= 7 ? 7 : 5}, gg);
     const left = p.t > 2;
     const lab = i === 7 ? 'Glancer' : i === 8 ? 'Glancer, streaming' : p.name;
+    if (i === 9) { el('text', {x: X(p.t), y: Y(p.a) + 20, 'text-anchor': 'middle'}, gg).textContent = lab; return; }
     // far-right points (Gemini) get their label underneath so it does not run into Qwen3.8's
     const t = left ? el('text', {x: X(p.t), y: Y(p.a) + 19, 'text-anchor': 'middle'}, gg)
                    : el('text', {x: X(p.t) + 10, y: Y(p.a) + (i === 8 ? -12 : 4), 'text-anchor': 'start'}, gg);
