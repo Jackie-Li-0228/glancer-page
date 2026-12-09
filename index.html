@@ -164,14 +164,17 @@
     </div>
   </div>
 
-  <div class="speed wrap-in" data-reveal>
-    <div class="speed-head">
+  <div class="speed loop-card" data-reveal>
+    <div class="sp-hero">
       <span class="label">Time per check · one A800 GPU · 256×256 per frame</span>
+      <div class="sp-big mono"><span id="spX">7.3</span>×<span class="sp-big-sub">faster</span></div>
+      <div class="sp-from mono">210 ms <i aria-hidden="true">→</i> <b>29.0 ms</b></div>
     </div>
     <div class="speed-rows" id="speedRows">
-      <div class="sp-row"><span class="sp-name">PyTorch</span><span class="sp-track"><i style="--w:100%"></i></span><span class="sp-val mono">210 ms</span></div>
-      <div class="sp-row"><span class="sp-name">Single query, fused kernels + CUDA Graphs</span><span class="sp-track"><i style="--w:24.95%"></i></span><span class="sp-val mono">52.4 ms <em>4.0×</em></span></div>
-      <div class="sp-row best"><span class="sp-name">Streaming, reuse frames and text across checks</span><span class="sp-track"><i style="--w:13.8%"></i></span><span class="sp-val mono">29.0 ms <em>7.3×</em></span></div>
+      <div class="sp-row"><span class="sp-name">PyTorch</span><span class="sp-track"><i style="--w:100%"></i></span><span class="sp-val mono">210 ms</span><span class="sp-ticks" data-ms="210"></span></div>
+      <div class="sp-row"><span class="sp-name">Single query, fused kernels + CUDA Graphs</span><span class="sp-track"><i style="--w:24.95%"></i></span><span class="sp-val mono">52.4 ms <em>4.0×</em></span><span class="sp-ticks" data-ms="52.4"></span></div>
+      <div class="sp-row best"><span class="sp-name">Streaming, reuse frames and text across checks</span><span class="sp-track"><i style="--w:13.8%"></i></span><span class="sp-val mono">29.0 ms <em>7.3×</em></span><span class="sp-ticks" data-ms="29"></span></div>
+      <div class="sp-tickcap mono">checks that fit in one second</div>
     </div>
   </div>
 </section>

@@ -208,6 +208,28 @@ fetch('data/hero_tower.json').then(r => r.json()).then(d => {
   }), {threshold: 0.15}).observe(document.querySelector('.monitor'));
 }
 
+/* ---------- 01 speed: ticks show how many checks fit in one second ---------- */
+(() => {
+  const box = document.querySelector('.speed'); if (!box) return;
+  box.querySelectorAll('.sp-ticks').forEach((t, r) => {
+    const ms = +t.dataset.ms;
+    for (let k = 0; k * ms <= 1000; k++) {
+      const b = document.createElement('b');
+      b.style.left = `calc(${(k * ms / 10).toFixed(2)}% - ${k * ms >= 1000 ? 1.4 : 0}px)`;
+      b.style.transitionDelay = (0.5 + r * 0.2 + k * ms / 1000 * 0.9).toFixed(2) + 's';
+      t.appendChild(b);
+    }
+  });
+  const x = document.getElementById('spX');
+  onceVisible(box, () => {
+    if (reduced) return;
+    const t0 = performance.now(), D = 1400;
+    const step = now => { const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3);
+      x.textContent = (1 + 6.3 * e).toFixed(1); if (u < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }, 0.3);
+})();
+
 /* ---------- dividers: ruler lights up once in view ---------- */
 // Ticks sit on the same 12 px grid as the fixed top ruler, and the flag sits where the
 // top ruler's fill will be when this divider reaches the top of the screen, so the two line up.
