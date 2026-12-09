@@ -1,0 +1,101 @@
+{
+  "task": "CaP-X Stack",
+  "goal": "Place the red cube on the green cube.",
+  "episode": "cube_stack_r72",
+  "trial": 72,
+  "method": "Glancer MAIN-012000 + GPT-6 Astra medium",
+  "result": "success",
+  "threshold": 0.8,
+  "max_replans": 5,
+  "actual_replans": 1,
+  "source": {
+    "directory": "capx-two-tasks-100each-jev-20261117/episodes/cube_stack_r72",
+    "path_base": "training_exploration",
+    "recording_type": "Original video from a formal new member",
+    "formal_membership": "capx-two-tasks-100each-20261117/all_members.json",
+    "receipt": "capx-two-tasks-100each-jev-20261117/episodes/cube_stack_r72/receipt.json",
+    "receipt_sha256": "7830e1c4ca3c6dc1a43d971806a5bb199877b06d30ec9472a7e818689c1acb12",
+    "video": "capx-two-tasks-100each-jev-20261117/episodes/cube_stack_r72/artifacts/trial_72_sandboxrc_0_reward_1.000_taskcompleted_1/video_combined.mp4",
+    "video_sha256": "2e029ff3847d06f4a87075e18b1df1441b5410d1624b832210f0288d6e814593",
+    "monitor_log": "capx-two-tasks-100each-jev-20261117/episodes/cube_stack_r72/artifacts/monitor.jsonl",
+    "recorded_trajectory": "capx-two-tasks-100each-jev-20261117/episodes/cube_stack_r72/artifacts/diagnostics/trajectory.npz",
+    "alarm_observation": "capx-two-tasks-100each-jev-20261117/episodes/cube_stack_r72/artifacts/alarm_001/07.png"
+  },
+  "events": {
+    "glancer_alarm": {
+      "video_s": 5.625,
+      "display_frame": 135,
+      "source_video_frame": 45,
+      "source_sim_s": 11.1,
+      "source_wall_unix_s": 1794899964.7455316,
+      "p": 0.9770210385322571,
+      "p_meaning": "Visible execution anomaly, option A",
+      "threshold": 0.8,
+      "source_bracketing_frames": [
+        {
+          "frame": 44,
+          "sim_s": 10.9
+        },
+        {
+          "frame": 45,
+          "sim_s": 11.2
+        }
+      ]
+    },
+    "astra_rewrite_start": {
+      "video_s": 5.625,
+      "display_frame": 135,
+      "source_video_frame": 45,
+      "source_sim_s": 11.1,
+      "basis": "Astra review request followed the alarm while simulation was paused; exact request start is unsampled.",
+      "source_decision": "REPLAN",
+      "source_decision_wall_unix_s": 1794899999.7678745,
+      "replacement_program": "capx-two-tasks-100each-jev-20261117/episodes/cube_stack_r72/artifacts/replan_01.py",
+      "replacement_sha256": "590cb1ea9e5c13bfab4bccc681b6ec984656b2ab9d04ab9383bbbed49006e854"
+    },
+    "replacement_execution_start": {
+      "video_s": 5.625,
+      "display_frame": 135,
+      "source_video_frame": 45,
+      "source_sim_s": 11.1,
+      "basis": "Replacement code began from the paused control step without a reset."
+    },
+    "release": null,
+    "success": {
+      "video_s": 10.75,
+      "display_frame": 258,
+      "source_video_frame": 86,
+      "source_sim_s": 21.45,
+      "last_source_frame_sim_s": 21.45,
+      "basis": "Official task_completed at program termination",
+      "terminal_state_sampled_in_video": true
+    }
+  },
+  "timeline": "All original video frames retained in order. Original 30 fps container retimed to 8 source images per second and encoded at 24 fps. Wall-clock model waits are collapsed during the source simulation pause. The alarm and rewrite are displayed together on the first video frame after their common paused simulation step. If the formal terminal state follows the last saved frame, success is marked at the start of the final-frame hold.",
+  "timing_verification": {
+    "source_frame_count": 87,
+    "mapped_frame_count": 87,
+    "control_steps_per_saved_frame": 5,
+    "interrupted_control_step": 220,
+    "published_source_rate_fps": 30,
+    "edited_source_rate_fps": 8
+  },
+  "assets": {
+    "video": "capx-stack-r72.mp4",
+    "poster": "capx-stack-r72.jpg",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "width": 640,
+    "height": 686,
+    "fps": 24,
+    "frame_count": 276,
+    "duration_s": 11.5,
+    "audio": false,
+    "playback": "loop",
+    "last_frame_hold_s": 0.625,
+    "sha256": {
+      "video": "8822df772574f50a92b3377401729db4e3243d838dbfa2d901521251ff083f7a",
+      "poster": "8d98b086665b45844b1fefb68a4eb8721336c6749a1430174173a846124913eb"
+    }
+  }
+}

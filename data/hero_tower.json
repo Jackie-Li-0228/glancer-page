@@ -1,0 +1,408 @@
+{
+ "note": "ILLUSTRATIVE. Subtask switch times follow frame-by-frame human annotation (Codex, boundaries.json); anomaly follows labeled event e1 (24.6 s). Curve values are drawn, not model outputs. Clip time = original video time.",
+ "task": "Build a tower using the wooden blocks and wooden boards.",
+ "threshold": 0.8,
+ "step": 0.5,
+ "duration": 26.5,
+ "checks": [
+  {
+   "t": 0.0,
+   "c": 0.089,
+   "a": 0.013,
+   "sub": "Picks up the first white wooden block."
+  },
+  {
+   "t": 0.5,
+   "c": 0.038,
+   "a": 0.045,
+   "sub": "Picks up the first white wooden block."
+  },
+  {
+   "t": 1.0,
+   "c": 0.268,
+   "a": 0.011,
+   "sub": "Picks up the first white wooden block."
+  },
+  {
+   "t": 1.5,
+   "c": 0.243,
+   "a": 0.059,
+   "sub": "Picks up the first white wooden block."
+  },
+  {
+   "t": 2.0,
+   "c": 0.908,
+   "a": 0.076,
+   "sub": "Picks up the first white wooden block."
+  },
+  {
+   "t": 2.5,
+   "c": 0.147,
+   "a": 0.041,
+   "sub": "Places the first white wooden block on the table."
+  },
+  {
+   "t": 3.0,
+   "c": 0.691,
+   "a": 0.016,
+   "sub": "Places the first white wooden block on the table."
+  },
+  {
+   "t": 3.5,
+   "c": 0.961,
+   "a": 0.027,
+   "sub": "Places the first white wooden block on the table."
+  },
+  {
+   "t": 4.0,
+   "c": 0.224,
+   "a": 0.061,
+   "sub": "Picks up second white wooden block."
+  },
+  {
+   "t": 4.5,
+   "c": 0.56,
+   "a": 0.011,
+   "sub": "Picks up second white wooden block."
+  },
+  {
+   "t": 5.0,
+   "c": 0.961,
+   "a": 0.039,
+   "sub": "Picks up second white wooden block."
+  },
+  {
+   "t": 5.5,
+   "c": 0.195,
+   "a": 0.06,
+   "sub": "Places the second white wooden block on the table."
+  },
+  {
+   "t": 6.0,
+   "c": 0.274,
+   "a": 0.02,
+   "sub": "Places the second white wooden block on the table."
+  },
+  {
+   "t": 6.5,
+   "c": 0.354,
+   "a": 0.057,
+   "sub": "Places the second white wooden block on the table."
+  },
+  {
+   "t": 7.0,
+   "c": 0.864,
+   "a": 0.077,
+   "sub": "Places the second white wooden block on the table."
+  },
+  {
+   "t": 7.5,
+   "c": 0.192,
+   "a": 0.021,
+   "sub": "Picks up the long wooden board with both arms."
+  },
+  {
+   "t": 8.0,
+   "c": 0.221,
+   "a": 0.041,
+   "sub": "Picks up the long wooden board with both arms."
+  },
+  {
+   "t": 8.5,
+   "c": 0.432,
+   "a": 0.18,
+   "sub": "Picks up the long wooden board with both arms."
+  },
+  {
+   "t": 9.0,
+   "c": 0.957,
+   "a": 0.035,
+   "sub": "Picks up the long wooden board with both arms."
+  },
+  {
+   "t": 9.5,
+   "c": 0.236,
+   "a": 0.028,
+   "sub": "Places the long wooden board on the white wooden blocks."
+  },
+  {
+   "t": 10.0,
+   "c": 0.464,
+   "a": 0.059,
+   "sub": "Places the long wooden board on the white wooden blocks."
+  },
+  {
+   "t": 10.5,
+   "c": 0.939,
+   "a": 0.068,
+   "sub": "Places the long wooden board on the white wooden blocks."
+  },
+  {
+   "t": 11.0,
+   "c": 0.104,
+   "a": 0.023,
+   "sub": "Picks up third white wooden block."
+  },
+  {
+   "t": 11.5,
+   "c": 0.566,
+   "a": 0.06,
+   "sub": "Picks up third white wooden block."
+  },
+  {
+   "t": 12.0,
+   "c": 0.874,
+   "a": 0.054,
+   "sub": "Picks up third white wooden block."
+  },
+  {
+   "t": 12.5,
+   "c": 0.124,
+   "a": 0.065,
+   "sub": "Places the third white wooden block on the long wooden board."
+  },
+  {
+   "t": 13.0,
+   "c": 0.41,
+   "a": 0.049,
+   "sub": "Places the third white wooden block on the long wooden board."
+  },
+  {
+   "t": 13.5,
+   "c": 0.183,
+   "a": 0.12,
+   "sub": "Places the third white wooden block on the long wooden board."
+  },
+  {
+   "t": 14.0,
+   "c": 0.354,
+   "a": 0.014,
+   "sub": "Places the third white wooden block on the long wooden board."
+  },
+  {
+   "t": 14.5,
+   "c": 0.85,
+   "a": 0.019,
+   "sub": "Places the third white wooden block on the long wooden board."
+  },
+  {
+   "t": 15.0,
+   "c": 0.154,
+   "a": 0.051,
+   "sub": "Picks up fourth white wooden block."
+  },
+  {
+   "t": 15.5,
+   "c": 0.695,
+   "a": 0.03,
+   "sub": "Picks up fourth white wooden block."
+  },
+  {
+   "t": 16.0,
+   "c": 0.9,
+   "a": 0.069,
+   "sub": "Picks up fourth white wooden block."
+  },
+  {
+   "t": 16.5,
+   "c": 0.128,
+   "a": 0.041,
+   "sub": "Places the fourth white wooden block on the long wooden board."
+  },
+  {
+   "t": 17.0,
+   "c": 0.102,
+   "a": 0.044,
+   "sub": "Places the fourth white wooden block on the long wooden board."
+  },
+  {
+   "t": 17.5,
+   "c": 0.177,
+   "a": 0.082,
+   "sub": "Places the fourth white wooden block on the long wooden board."
+  },
+  {
+   "t": 18.0,
+   "c": 0.842,
+   "a": 0.049,
+   "sub": "Places the fourth white wooden block on the long wooden board."
+  },
+  {
+   "t": 18.5,
+   "c": 0.297,
+   "a": 0.052,
+   "sub": "Picks up the short wooden board with both arms."
+  },
+  {
+   "t": 19.0,
+   "c": 0.394,
+   "a": 0.084,
+   "sub": "Picks up the short wooden board with both arms."
+  },
+  {
+   "t": 19.5,
+   "c": 0.96,
+   "a": 0.27,
+   "sub": "Picks up the short wooden board with both arms."
+  },
+  {
+   "t": 20.0,
+   "c": 0.139,
+   "a": 0.02,
+   "sub": "Places the short wooden board on the white wooden blocks."
+  },
+  {
+   "t": 20.5,
+   "c": 0.446,
+   "a": 0.048,
+   "sub": "Places the short wooden board on the white wooden blocks."
+  },
+  {
+   "t": 21.0,
+   "c": 0.903,
+   "a": 0.15,
+   "sub": "Places the short wooden board on the white wooden blocks."
+  },
+  {
+   "t": 21.5,
+   "c": 0.274,
+   "a": 0.059,
+   "sub": "Picks up the brown wooden block."
+  },
+  {
+   "t": 22.0,
+   "c": 0.299,
+   "a": 0.016,
+   "sub": "Picks up the brown wooden block."
+  },
+  {
+   "t": 22.5,
+   "c": 0.754,
+   "a": 0.027,
+   "sub": "Picks up the brown wooden block."
+  },
+  {
+   "t": 23.0,
+   "c": 0.961,
+   "a": 0.083,
+   "sub": "Picks up the brown wooden block."
+  },
+  {
+   "t": 23.5,
+   "c": 0.192,
+   "a": 0.33,
+   "sub": "Places the brown wooden block on the short wooden board."
+  },
+  {
+   "t": 24.0,
+   "c": 0.028,
+   "a": 0.043,
+   "sub": "Places the brown wooden block on the short wooden board."
+  },
+  {
+   "t": 24.5,
+   "c": 0.05,
+   "a": 0.24,
+   "sub": "Places the brown wooden block on the short wooden board."
+  },
+  {
+   "t": 25.0,
+   "c": 0.034,
+   "a": 0.93,
+   "sub": "Places the brown wooden block on the short wooden board."
+  },
+  {
+   "t": 25.5,
+   "c": 0.055,
+   "a": 0.97,
+   "sub": "Places the brown wooden block on the short wooden board."
+  },
+  {
+   "t": 26.0,
+   "c": 0.078,
+   "a": 0.95,
+   "sub": "Places the brown wooden block on the short wooden board."
+  },
+  {
+   "t": 26.5,
+   "c": 0.118,
+   "a": 0.98,
+   "sub": "Places the brown wooden block on the short wooden board."
+  }
+ ],
+ "advances": [
+  {
+   "t": 2.0,
+   "done": "Picks up the first white wooden block.",
+   "next": "Places the first white wooden block on the table."
+  },
+  {
+   "t": 3.5,
+   "done": "Places the first white wooden block on the table.",
+   "next": "Picks up second white wooden block."
+  },
+  {
+   "t": 5.0,
+   "done": "Picks up second white wooden block.",
+   "next": "Places the second white wooden block on the table."
+  },
+  {
+   "t": 7.0,
+   "done": "Places the second white wooden block on the table.",
+   "next": "Picks up the long wooden board with both arms."
+  },
+  {
+   "t": 9.0,
+   "done": "Picks up the long wooden board with both arms.",
+   "next": "Places the long wooden board on the white wooden blocks."
+  },
+  {
+   "t": 10.5,
+   "done": "Places the long wooden board on the white wooden blocks.",
+   "next": "Picks up third white wooden block."
+  },
+  {
+   "t": 12.0,
+   "done": "Picks up third white wooden block.",
+   "next": "Places the third white wooden block on the long wooden board."
+  },
+  {
+   "t": 14.5,
+   "done": "Places the third white wooden block on the long wooden board.",
+   "next": "Picks up fourth white wooden block."
+  },
+  {
+   "t": 16.0,
+   "done": "Picks up fourth white wooden block.",
+   "next": "Places the fourth white wooden block on the long wooden board."
+  },
+  {
+   "t": 18.0,
+   "done": "Places the fourth white wooden block on the long wooden board.",
+   "next": "Picks up the short wooden board with both arms."
+  },
+  {
+   "t": 19.5,
+   "done": "Picks up the short wooden board with both arms.",
+   "next": "Places the short wooden board on the white wooden blocks."
+  },
+  {
+   "t": 21.0,
+   "done": "Places the short wooden board on the white wooden blocks.",
+   "next": "Picks up the brown wooden block."
+  },
+  {
+   "t": 23.0,
+   "done": "Picks up the brown wooden block.",
+   "next": "Places the brown wooden block on the short wooden board."
+  }
+ ],
+ "anomaly_t": 25.0,
+ "labels": [
+  {
+   "id": "e1",
+   "t0": 24.6,
+   "t1": 25.6
+  }
+ ]
+}

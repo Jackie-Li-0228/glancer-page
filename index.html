@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glancer — Done or Gone Wrong, at a Glance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Scroll progress: the "dense checks" ruler -->
+<div class="topruler" aria-hidden="true"><div class="topruler-fill"></div></div>
+
+
+<!-- ============ HERO ============ -->
+<header class="hero wrap">
+  <p class="kicker mono">arXiv 2026 &nbsp;·&nbsp; Project page</p>
+  <h1 class="title"><span class="line">Done or Gone Wrong,</span><span class="line"><em>at a Glance</em></span></h1>
+  <p class="subtitle">An Online Judge for Closed-Loop Embodied Agents</p>
+
+  <p class="authors">
+    Xudong Li<sup>2,1</sup>, Wenqi Guo<sup>3,1</sup>, Yingxiang Xu<sup>4,1</sup>, Xueyuan Wei<sup>1</sup>,
+    Kaiwen Song<sup>1,5</sup>, Xijie Yang<sup>4,1</sup>, Junting Dong<sup>1</sup>, Haoyu Guo<sup>1</sup>,
+    Chunhua Shen<sup>4,1</sup>, Mulin Yu<sup>1,†</sup>, Tao Lu<sup>1,†</sup>
+  </p>
+  <p class="affils">
+    <sup>1</sup>Shanghai Artificial Intelligence Laboratory &nbsp; <sup>2</sup>Fudan University &nbsp;
+    <sup>3</sup>Tsinghua University &nbsp; <sup>4</sup>Zhejiang University &nbsp;
+    <sup>5</sup>University of Science and Technology of China &nbsp; <sup>†</sup>Corresponding authors
+  </p>
+
+  <nav class="links">
+    <a class="btn" href="#">Paper</a>
+    <a class="btn" href="#">arXiv</a>
+    <a class="btn" href="#">Code</a>
+    <a class="btn" href="#">Weights</a>
+    <a class="btn" href="#">Dataset</a>
+    <a class="btn btn-ghost" href="#video">Video</a>
+  </nav>
+</header>
+
+<!-- Live monitor: video + synchronized scores -->
+<section class="monitor wrap-wide intro-late" aria-label="Glancer monitoring a rollout">
+  <div class="monitor-grid">
+    <div class="monitor-video">
+      <video id="heroVideo" src="assets/hero_tower.mp4" poster="assets/hero_poster.jpg"
+             muted playsinline loop autoplay preload="auto"></video>
+      <div class="cam-label mono">head camera · RoboDojo · π0.5 rollout <span class="rec"></span></div>
+    </div>
+
+    <div class="monitor-side">
+      <div class="task">
+        <span class="mono label">Task</span>
+        <span id="taskText"></span>
+      </div>
+      <div class="task">
+        <span class="mono label">Subtask</span>
+        <span id="subtaskText"></span>
+      </div>
+
+      <div class="lamps">
+        <div class="lamp" id="lampDone">
+          <span class="dot"></span>
+          <div><div class="lamp-name">Subtask complete?</div>
+               <div class="lamp-p mono" id="pDone">p = 0.03</div></div>
+        </div>
+        <div class="lamp" id="lampAnom">
+          <span class="dot"></span>
+          <div><div class="lamp-name">Gone wrong?</div>
+               <div class="lamp-p mono" id="pAnom">p = 0.02</div></div>
+        </div>
+      </div>
+
+      <div class="brain" id="brain">
+        <span class="mono label">Brain (large VLM)</span>
+        <span id="brainText">idle — not called</span>
+      </div>
+
+      <p class="monitor-note">Glancer checks the latest frames every 0.5&nbsp;s in 29&nbsp;ms. The slow brain is called only when a flag goes up.</p>
+    </div>
+  </div>
+
+  <div class="trace">
+    <svg id="traceSvg" viewBox="0 0 1000 170" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="trace-legend mono">
+      <span><i class="sw sw-done"></i>completion</span>
+      <span><i class="sw sw-anom"></i>anomaly</span>
+      <span><i class="sw sw-thr"></i>threshold</span>
+      <span><i class="sw sw-lab"></i>labeled failure</span>
+      <span class="muted">each tick = one glance · flags on top: blue = subtask done, red = gone wrong</span>
+    </div>
+  </div>
+</section>
+
+<!-- TL;DR -->
+<section class="wrap tldr">
+  <p class="lede">
+    A VLM brain is too slow to keep asking <em>“is this step done?”</em> and <em>“has something gone wrong?”</em>
+    while a robot moves. <strong>Glancer</strong> is a 4B judge that answers both from the latest frames,
+    fast enough to check continuously, and calls the brain only when it matters.
+  </p>
+
+  <div class="stats" data-reveal>
+    <div class="stat">
+      <div class="stat-num mono" data-count="29.0" data-dec="1">29.0<span class="unit">ms</span></div>
+      <div class="stat-cap">per check in a closed-loop stream on one GPU (34.5 FPS)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num mono">50,817</div>
+      <div class="stat-cap">failure events with start and end times, over 30× the largest prior set</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num mono">82<span class="unit">%</span> <span class="vs">vs</span> 0<span class="unit">%</span></div>
+      <div class="stat-cap">success on real-time dynamic manipulation, against periodic frontier-model checks</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 01 HOW IT WORKS ============ -->
+<div class="divider wrap-wide" data-reveal>
+  <svg class="divider-ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="divider-head">
+    <span class="mono divider-num">01</span>
+    <h2>Two questions, one number</h2>
+  </div>
+</div>
+
+<section class="wrap-wide how" id="how" data-reveal>
+  <p class="section-lede wrap-in">
+    Both checks use the same query: a few recent frames, a short text context, and one probability out.
+    Only the frame window changes. Glancer never sees future frames, actions or robot state, so it works with any policy.
+  </p>
+
+  <div class="q-panel">
+    <div class="seg q-seg" id="qSeg">
+      <button class="on" data-k="c">Subtask complete?</button>
+      <button data-k="a">Gone wrong?</button>
+    </div>
+
+    <div class="q-ruler" id="qRuler">
+      <svg id="qAxis" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="q-frames" id="qFrames"></div>
+      <div class="q-axislab mono"><span>t − 2 s</span><span id="qWin">4 frames · 0.5 s apart</span><span>now (t)</span></div>
+    </div>
+
+    <div class="q-flow">
+      <div class="q-box">
+        <span class="label">Text context</span>
+        <div id="qCtx"></div>
+      </div>
+      <div class="q-arrow" aria-hidden="true"></div>
+      <div class="q-box q-model">
+        <span class="label">Glancer · 4B</span>
+        <div>One forward pass. The answer is read from the logits of option <b class="mono">A</b> vs <b class="mono">B</b>, with no text decoding.</div>
+      </div>
+      <div class="q-arrow" aria-hidden="true"></div>
+      <div class="q-box q-out" id="qOut">
+        <span class="label">Output</span>
+        <div class="q-p mono" id="qP">p = 0.999</div>
+        <div class="q-act" id="qAct">p ≥ τ → brain moves to the next subtask</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="speed wrap-in" data-reveal>
+    <div class="speed-head">
+      <span class="label">Time per check · one A800 GPU · 256×256 per frame</span>
+    </div>
+    <div class="speed-rows" id="speedRows">
+      <div class="sp-row"><span class="sp-name">PyTorch</span><span class="sp-track"><i style="--w:100%"></i></span><span class="sp-val mono">210 ms</span></div>
+      <div class="sp-row"><span class="sp-name">Single query, fused kernels + CUDA Graphs</span><span class="sp-track"><i style="--w:24.95%"></i></span><span class="sp-val mono">52.4 ms <em>4.0×</em></span></div>
+      <div class="sp-row best"><span class="sp-name">Streaming, reuse frames and text across checks</span><span class="sp-track"><i style="--w:13.8%"></i></span><span class="sp-val mono">29.0 ms <em>7.3×</em></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 DATA ============ -->
+<div class="divider wrap-wide" data-reveal>
+  <svg class="divider-ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="divider-head">
+    <span class="mono divider-num">02</span>
+    <h2>Training data</h2>
+  </div>
+</div>
+
+<section class="wrap data" id="data" data-reveal>
+  <p class="section-lede">
+    Public robot datasets rarely say <em>when</em> a failure happens. We collected new failed and successful policy rollouts and labeled each failure with start and end times,
+    then mixed them with subtask data and general reasoning data so the model keeps its general skills.
+  </p>
+
+  <div class="mix" id="mix">
+    <div class="mix-bar">
+      <i class="m-comp" style="--w:67.6%"></i><i class="m-anom" style="--w:2.4%"></i><i class="m-spat" style="--w:15%"></i><i class="m-caus" style="--w:10%"></i><i class="m-text" style="--w:5%"></i>
+    </div>
+    <div class="mix-legend">
+      <div><i class="m-comp"></i><b>67.6%</b> Subtask completion<span>2.80M queries from 9 robot and 2 egocentric datasets</span></div>
+      <div><i class="m-anom"></i><b>2.4%</b> Execution anomaly<span>54,372 queries, failures paired with successful rollouts</span></div>
+      <div><i class="m-spat"></i><b>15%</b> Spatial reasoning<span>5 public datasets</span></div>
+      <div><i class="m-caus"></i><b>10%</b> Causal and physical reasoning<span>5 public datasets</span></div>
+      <div><i class="m-text"></i><b>5%</b> Text-only judgment<span>soft targets from a public distillation corpus</span></div>
+    </div>
+  </div>
+
+  <div class="stats data-stats" data-reveal>
+    <div class="stat">
+      <div class="stat-num mono">50,817</div>
+      <div class="stat-cap">failure events with start and end times, from RoboDojo, RoboTwin 2.0 and RoboCasa</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num mono">10,768</div>
+      <div class="stat-cap">new training rollout videos from five open VLA policies in two simulators</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num mono">95.7<span class="unit">%</span></div>
+      <div class="stat-cap">of training failure labels confirmed in a blind human audit (97.5% on test, κ = 0.81)</div>
+    </div>
+  </div>
+
+  <h3 class="sub-h">What the failures look like</h3>
+  <div class="ftypes" id="ftypes"></div>
+</section>
+
+<!-- ============ SECTION DIVIDER ============ -->
+<div class="divider wrap-wide" data-reveal>
+  <svg class="divider-ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="divider-head">
+    <span class="mono divider-num">03</span>
+    <h2>Results</h2>
+  </div>
+</div>
+
+<!-- ============ RESULTS ============ -->
+<section class="wrap results" id="results" data-reveal>
+  <p class="section-lede">
+    Accuracy on held-out videos of the training sources, and on robots and tasks Glancer never saw.
+    Pick a test set; latency is shown next to each model.
+  </p>
+
+  <div class="controls">
+    <div class="chips" id="setChips" role="tablist"></div>
+    <div class="seg" id="metricSeg">
+      <button class="on" data-m="ba">Balanced acc.</button>
+      <button data-m="auc">AUROC</button>
+    </div>
+  </div>
+
+  <div class="setinfo" id="setInfo"></div>
+  <div class="bars" id="bars"></div>
+  <p class="footnote" id="foot">
+    † closed-source API. Robometer uses its own success head and progress rule.
+    ‡ this set is in Robometer's training data. Latency: mean seconds per call; Glancer (streaming) is the accelerated build.
+  </p>
+</section>
+
+<!-- ROC: every threshold -->
+<section class="wrap-wide roc" id="roc" data-reveal>
+  <div class="roc-head wrap-in">
+    <h3 class="sub-h">Across every threshold</h3>
+    <p class="section-lede">ROC curves on all test questions. Glancer's curve sits above every baseline almost everywhere.
+      The arrow marks how many more true positives Glancer catches at TypeSafe Jev 1.14's false-positive rate. Hover a name to pick out its curve.</p>
+  </div>
+  <div class="roc-groups"><span>Subtask completion</span><span>Execution anomaly</span></div>
+  <div class="roc-grid" id="rocGrid"></div>
+  <div class="roc-legend" id="rocLegend"></div>
+  <p class="footnote wrap-in">Shaded band: 95% confidence interval for Glancer (bootstrap over videos). Dots: each model at its default threshold.
+    On subtask completion, Robometer (dashed) reads the whole subtask history; the other models see the last four frames.</p>
+</section>
+
+<!-- Second divider to show the motif repeating -->
+<div class="divider wrap-wide" data-reveal>
+  <svg class="divider-ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="divider-head">
+    <span class="mono divider-num">04</span>
+    <h2>Done or gone wrong, at a glance</h2>
+  </div>
+</div>
+
+<section class="wrap-wide glance" id="glance" data-reveal>
+  <p class="section-lede wrap-in">
+    Four held-out examples. The clip plays; at each glance the frame Glancer reads is pulled out.
+    Subtask checks read 4 frames 0.5&nbsp;s apart, anomaly checks read 8 frames 0.25&nbsp;s apart.
+  </p>
+  <div class="g-tabs" id="gTabs"></div>
+  <div class="g-stage">
+    <div class="g-video" id="gVideoBox">
+      <video id="gVideo" muted playsinline preload="auto"></video>
+      <div class="g-clock mono" id="gClock">t = 0.0 s</div>
+    </div>
+    <div class="g-side">
+      <div class="g-kind mono" id="gKind"></div>
+      <div class="g-head" id="gHead"></div>
+      <div class="g-strip" id="gStrip"></div>
+      <div class="g-verdict" id="gVerdict">
+        <span class="g-p mono" id="gP"></span>
+        <span class="g-note" id="gNote"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 CLOSED LOOP ============ -->
+<div class="divider wrap-wide" data-reveal>
+  <svg class="divider-ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="divider-head">
+    <span class="mono divider-num">05</span>
+    <h2>In the loop</h2>
+  </div>
+</div>
+
+<section class="wrap-wide loop" id="loop" data-reveal>
+  <p class="section-lede wrap-in">
+    The same checkpoint, dropped into three agents without fine-tuning. Fast checks matter most when timing is tight and when the agent must recover from a failure.
+  </p>
+
+  <!-- LoadTrain -->
+  <div class="lt-panel">
+    <div class="lt-left">
+      <span class="label">Real-time dynamic manipulation · RoboDyna LoadTrain</span>
+      <h3 class="lt-h">Drop the marble into a red wagon</h3>
+      <p class="lt-p">The train pulls three red wagons, and the marble may land in any of them, within one lap. The train keeps moving while the judge thinks, so every millisecond of delay turns into distance.</p>
+      <div class="lt-big mono">82<span class="unit">%</span> <span class="lt-cap">success over 50 unseen seeds, checking 10 times a second</span></div>
+      <div class="lt-rate">
+        <h4 class="lt-rh">Fast checks are what make it work</h4>
+        <p class="lt-p">The same model, checked less often. Fewer checks per second means the release comes later.</p>
+        <div class="lt-rbars" id="ltRate"></div>
+      </div>
+    </div>
+    <div class="lt-right">
+      <span class="label">Success (/50) · median latency</span>
+      <div class="lt-bars" id="ltBars"></div>
+    </div>
+  </div>
+
+  <div class="lt-real">
+    <div class="lt-vid">
+      <div class="lt-vbox" id="ltV1"><video src="assets/loop/lt_glancer-42082.mp4" poster="assets/loop/lt_poster.jpg" muted playsinline preload="auto"></video></div>
+      <div class="lt-vlab"><b>Glancer, 10 Hz</b><span>the marble lands in the last red wagon</span></div>
+    </div>
+    <div class="lt-vid">
+      <div class="lt-vbox" id="ltV2"><video src="assets/loop/lt_open-loop-42082.mp4" poster="assets/loop/lt_poster.jpg" muted playsinline preload="auto"></video></div>
+      <div class="lt-vlab"><b>A late release</b><span>the marble falls behind the last wagon</span></div>
+    </div>
+  </div>
+
+  <div class="loop-grid">
+    <!-- CaP-X -->
+    <div class="loop-card cx-card">
+      <div class="cx-text">
+        <span class="label">Failure recovery · Code-as-Policy (CaP-X)</span>
+        <h3 class="lt-h">Catch the failure, let the brain rewrite the program</h3>
+        <p class="lt-p">GPT-6 Astra writes a robot program. Every simulated second, a judge checks the last 1.75 s. On an alarm, Astra looks at the flagged frames and may write a new program.</p>
+        <div class="cap" id="capBars"></div>
+        <p class="footnote">Successful episodes out of 100 on two unseen Robosuite tasks.</p>
+      </div>
+      <div class="cx-media">
+        <div class="cx-tabs" id="cxTabs"><button class="on" data-i="0">Restack</button><button data-i="1">Stack</button></div>
+        <div class="cx-vbox" id="cxBox"><video id="cxV" muted playsinline preload="auto"></video></div>
+        <p class="cx-cap" id="cxCap"></p>
+      </div>
+    </div>
+    <!-- LIBERO -->
+    <div class="loop-card lib-card">
+      <div class="lib-text">
+      <span class="label">Hierarchical VLA · LIBERO-10</span>
+      <h3 class="lt-h">Call the brain only when a step is done</h3>
+      <p class="lt-p">A Qwen3.8-27B brain guides a π0.5 policy. Instead of asking the brain every second, Glancer tells it when to move on.</p>
+      </div>
+      <div class="lib">
+        <div><b class="mono">90%</b><span>task success, vs 89–93% when the brain checks itself every 1, 3 or 5 s</span></div>
+        <div><b class="mono">14.6 → 5.9</b><span>brain calls per episode, vs checking every 1 s</span></div>
+        <div><b class="mono">259 → 153 s</b><span>wall-clock time per episode; Glancer itself adds 2.3 s</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 REAL ROBOT ============ -->
+<div class="divider wrap-wide" data-reveal>
+  <svg class="divider-ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="divider-head">
+    <span class="mono divider-num">06</span>
+    <h2>On a real robot, zero-shot</h2>
+  </div>
+</div>
+
+<section class="wrap-wide real" id="real" data-reveal>
+  <p class="section-lede wrap-in">
+    173 head-camera rollouts on an ARX AC-One robot, from three tasks Glancer never saw: a luminol experiment, toasting bread, and getting a drink.
+    No real-robot failure data was used in training. An alarm needs two checks in a row above the threshold.
+  </p>
+  <div class="fa-panel">
+    <div class="fa-chart">
+      <svg id="faSvg" viewBox="0 0 560 360" aria-label="Severe failures caught vs false-alarm rollouts"></svg>
+    </div>
+    <div class="fa-side">
+      <div class="fa-num mono">16<span class="unit">×</span></div>
+      <p class="fa-cap">fewer false alarms at the same recall. To catch 24 of 27 severe failures, Glancer raises a false alarm on <b>3 of 126</b> failure-free rollouts. The strongest baseline needs <b>49</b>.</p>
+      <div class="fa-legend" id="faLegend"></div>
+    </div>
+  </div>
+  <div class="rx" id="rx">
+    <div class="rx-head"><span class="label">Three severe failures, checked every 0.5 s</span>
+      <span class="rx-key"><i class="k-tau"></i>alarm threshold 0.95 · two checks in a row</span></div>
+    <div class="rx-rows" id="rxRows"></div>
+  </div>
+</section>
+
+<!-- ============ 07 VIDEO ============ -->
+<div class="divider wrap-wide" data-reveal id="video">
+  <svg class="divider-ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="divider-head">
+    <span class="mono divider-num">07</span>
+    <h2>Video</h2>
+  </div>
+</div>
+<section class="wrap-wide vid" data-reveal>
+  <div class="vid-box">
+    <video src="assets/supp_video.mp4" poster="assets/supp_poster.jpg" controls preload="none" playsinline></video>
+  </div>
+</section>
+
+<!-- ============ 08 LIMITATIONS ============ -->
+<div class="divider wrap-wide" data-reveal>
+  <svg class="divider-ruler" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="divider-head">
+    <span class="mono divider-num">08</span>
+    <h2>Limitations</h2>
+  </div>
+</div>
+<section class="wrap lim" data-reveal>
+  <ol class="lim-list">
+    <li><b>Few failures, easy negatives.</b> Failures are only 2.4% of the training mix, and “not done yet” examples come only from the middle of each step. Harder negatives near the end of a step should sharpen the boundary.</li>
+    <li><b>Thresholds can shift.</b> The ranking holds across thresholds, but the best threshold moves a little on new cameras and tasks. A few normal rollouts are enough to pick it.</li>
+    <li><b>A flag is not a fix.</b> In CaP-X Restack, 38 episodes raised an alarm and 22 recovered. The rest depends on how well the brain plans the recovery.</li>
+    <li><b>Only what the camera sees.</b> Glancer reads RGB frames only. It cannot catch force problems that leave no visible motion, such as slipping under full occlusion.</li>
+  </ol>
+</section>
+
+<!-- ============ CITE ============ -->
+<section class="wrap cite" id="cite" data-reveal>
+  <h3 class="sub-h">BibTeX</h3>
+  <div class="bib">
+    <button class="bib-copy mono" id="bibCopy">copy</button>
+<pre id="bibText">@article{li2026glancer,
+  title   = {Done or Gone Wrong, at a Glance: An Online Judge for Closed-Loop Embodied Agents},
+  author  = {Li, Xudong and Guo, Wenqi and Xu, Yingxiang and Wei, Xueyuan and Song, Kaiwen and
+             Yang, Xijie and Dong, Junting and Guo, Haoyu and Shen, Chunhua and Yu, Mulin and Lu, Tao},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+
+<footer class="wrap foot">
+  <span class="mono muted">Style sample · not final · links are placeholders</span>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

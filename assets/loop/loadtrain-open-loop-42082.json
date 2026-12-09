@@ -1,0 +1,151 @@
+{
+  "task": "RoboDyna LoadTrain",
+  "goal": "Drop the yellow marble into a red train wagon.",
+  "episode": "42082",
+  "seed": 42082,
+  "group": "open",
+  "method": "Open-loop fixed timer",
+  "result": "failure",
+  "failure_category": "late_or_no_release",
+  "source": {
+    "directory": "robodyna-loadtrain-realtime-20261202-v2/formal/one-lap/open/42082",
+    "path_base": "training_exploration",
+    "recording_type": "Deterministic physics replay of a formal one-lap episode",
+    "result": "robodyna-loadtrain-realtime-20261202-v2/formal/one-lap/open/42082/result.json",
+    "result_sha256": "4ec4506b7a24a34368cde8e5bbbe76486760b0aee2e732dd4500c362503621a0",
+    "decisions": null,
+    "frozen_config": "robodyna-loadtrain-realtime-20261202-v2/dev/frozen.json",
+    "replay_reference": "robodyna-loadtrain-videos-20261203-v1/scripts/replay.py"
+  },
+  "events": {
+    "arm_ready": {
+      "video_s": 4.5,
+      "display_frame": 90,
+      "display_s": 4.5,
+      "source_sim_s_after_ready": 0
+    },
+    "glancer_ready_decision": null,
+    "fixed_timer_trigger": {
+      "video_s": 6.66,
+      "display_frame": 134,
+      "display_s": 6.7,
+      "source_wall_s_after_ready": 2.16,
+      "p": null
+    },
+    "gripper_open_command": {
+      "video_s": 6.66,
+      "display_frame": 134,
+      "display_s": 6.7,
+      "source_sim_s_after_ready": 2.16,
+      "source_physics_step": 540
+    },
+    "gripper_starts_opening": {
+      "video_s": 6.68,
+      "display_frame": 134,
+      "display_s": 6.7,
+      "source_sim_s_after_ready": 2.18,
+      "source_physics_step": 545
+    },
+    "release": {
+      "video_s": 6.744,
+      "display_frame": 135,
+      "display_s": 6.75,
+      "source_sim_s_after_ready": 2.244,
+      "source_physics_step": 561
+    },
+    "success": null,
+    "official_terminal_evaluation": {
+      "video_s": 7.96,
+      "display_frame": 160,
+      "display_s": 8.0,
+      "source_sim_s_after_ready": 3.46,
+      "source_physics_step": 865,
+      "success": false
+    }
+  },
+  "timeline": "The first 4.5 seconds show grasp and carry before the original ready epoch. Model alarm and fixed timer use original wall time relative to ready. Gripper, ball and terminal events use original physics time relative to ready, except the latch onset measured in replay. display_frame is zero-based and marks the first sampled frame at or after the physical event; the trigger uses the command frame.",
+  "replay_validation": {
+    "group": "open",
+    "seed": 42082,
+    "source": "robodyna-loadtrain-realtime-20261202-v2/formal/one-lap/open/42082",
+    "result_sha256": "4ec4506b7a24a34368cde8e5bbbe76486760b0aee2e732dd4500c362503621a0",
+    "gpu_pci": "00000000:16:00.0",
+    "motion": {
+      "grasp_bias": 0.018,
+      "tilt": 1.12,
+      "closure": 0.27,
+      "friction": 3.0,
+      "yaw": 3.141592653589793
+    },
+    "reset_hash": "db2103ce8804ac9ac35e226d046dade5cb817dc4eda3ce3ddf367067f112fb41",
+    "initial_hash": "8af529944941cc54dc2aa184de9f9c6080b0e789272fa903de0de3b699f58fdd",
+    "checks": {
+      "reset_hash": true,
+      "initial_hash": true,
+      "train_start_step": true,
+      "timestep": true,
+      "truth": true,
+      "terminal_step": true,
+      "grip_open_step": true,
+      "grip_fully_open_step": true,
+      "release_step": true,
+      "hold_lost_step": true,
+      "success": true,
+      "native_success": true,
+      "failure": true,
+      "latched_wagon": true,
+      "final_ball_within_1cm": true
+    },
+    "accepted": true,
+    "width": 640,
+    "height": 480,
+    "fps": 20,
+    "frames": 161,
+    "prepare_frame_count": 90,
+    "prepare_first_physics_step": 1037,
+    "prepare_total_physics_steps": 2160,
+    "first_latched_step": null,
+    "terminal_step": 865,
+    "command_step": 540,
+    "grip_open_step": 545,
+    "grip_fully_open_step": 609,
+    "release_step": 561,
+    "hold_lost_step": null,
+    "success": false,
+    "native_success": false,
+    "failure": "late_or_no_release",
+    "latched_wagon": null,
+    "final_ball": [
+      -0.07774896919727325,
+      -0.1543605923652649,
+      0.7674999833106995
+    ],
+    "recorded_final_ball": [
+      -0.07774896919727325,
+      -0.1543605923652649,
+      0.7674999833106995
+    ],
+    "final_ball_error_m": 0.0,
+    "recorded_command_step": 540,
+    "command_step_matches": true,
+    "full_trajectory_equivalence": "Unverifiable: the original episode did not persist every physics state or RGB frame."
+  },
+  "assets": {
+    "video": "loadtrain-open-loop-42082.mp4",
+    "poster": "loadtrain-open-loop-42082.jpg",
+    "codec": "h264",
+    "pixel_format": "yuv420p",
+    "width": 640,
+    "height": 526,
+    "fps": 20,
+    "frame_count": 180,
+    "duration_s": 9.0,
+    "audio": false,
+    "playback": "loop",
+    "last_frame_hold_s": 0.95,
+    "sha256": {
+      "video": "50c1ea116e5f513654894f8cb9ba16222778c8be74783190759da5a9b3353145",
+      "poster": "da415a5be751dcac95f47bc656f87e8c163cc4a5b259d45af880ec0dba05b1bf"
+    }
+  }
+}

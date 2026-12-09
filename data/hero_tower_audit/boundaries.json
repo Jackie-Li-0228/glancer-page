@@ -1,0 +1,123 @@
+[
+  {
+    "index": 1,
+    "subtask": "Picks up the first white wooden block.",
+    "end_s": 1.6,
+    "status": "done",
+    "uncertain_range": null,
+    "note": "左夹爪夹住后抬起左后方白块。约 1.64 s 开始向上移动，随后与桌面上的阴影分开。"
+  },
+  {
+    "index": 2,
+    "subtask": "Places the first white wooden block on the table.",
+    "end_s": 3.4,
+    "status": "uncertain",
+    "uncertain_range": [
+      3.2,
+      3.6
+    ],
+    "note": "第一块白块在桌面落定。3.2–3.6 s 间，白块保持原位，左夹爪打开并退离。夹指在头部画面中部分遮挡白块，精确松爪时刻取 3.4 s 估计。"
+  },
+  {
+    "index": 3,
+    "subtask": "Picks up second white wooden block.",
+    "end_s": 5.0,
+    "status": "done",
+    "uncertain_range": null,
+    "note": "右夹爪夹住右后方白块，约 5.04 s 白块随夹爪离开桌面。"
+  },
+  {
+    "index": 4,
+    "subtask": "Places the second white wooden block on the table.",
+    "end_s": 6.7,
+    "status": "uncertain",
+    "uncertain_range": [
+      6.5,
+      6.9
+    ],
+    "note": "第二块白块在桌面落定。6.5–6.9 s 间白块保持原位，右夹爪打开并退离。右夹爪挡住一侧夹指与白块的接触处，精确松爪时刻取 6.7 s 估计。"
+  },
+  {
+    "index": 5,
+    "subtask": "Picks up the long wooden board with both arms.",
+    "end_s": 8.7,
+    "status": "done",
+    "uncertain_range": null,
+    "note": "双臂夹住长木板两端，约 8.7 s 板身随夹爪抬离桌面。持续上升时两端仍由双臂夹持。"
+  },
+  {
+    "index": 6,
+    "subtask": "Places the long wooden board on the white wooden blocks.",
+    "end_s": 10.1,
+    "status": "done",
+    "uncertain_range": null,
+    "note": "长木板已由桌面上的两块白块支撑，约 10.08 s 两侧夹指都已松开，板身保持原位。"
+  },
+  {
+    "index": 7,
+    "subtask": "Picks up third white wooden block.",
+    "end_s": 12.0,
+    "status": "done",
+    "uncertain_range": null,
+    "note": "左夹爪夹住左前方白块，约 12.0 s 开始离桌。随抬升，白块与其阴影的间距增大。"
+  },
+  {
+    "index": 8,
+    "subtask": "Places the third white wooden block on the long wooden board.",
+    "end_s": 14.2,
+    "status": "done",
+    "uncertain_range": null,
+    "note": "第三块白块在长板左侧保持直立，约 14.2 s 左夹爪松开退离。同一时段右臂开始向第四块白块靠近。"
+  },
+  {
+    "index": 9,
+    "subtask": "Picks up fourth white wooden block.",
+    "end_s": 15.7,
+    "status": "done",
+    "uncertain_range": null,
+    "note": "右夹爪约 15.7 s 抬起右前方白块，白块随夹爪离开桌面。"
+  },
+  {
+    "index": 10,
+    "subtask": "Places the fourth white wooden block on the long wooden board.",
+    "end_s": 17.8,
+    "status": "uncertain",
+    "uncertain_range": [
+      17.7,
+      17.9
+    ],
+    "note": "第四块白块在长板右侧落定，右夹爪约 17.8 s 松开退出。接触处一度被遮住。左臂约 17.7 s 已开始向短板伸出，准备动作与右臂松爪重叠，短板离桌在其后。"
+  },
+  {
+    "index": 11,
+    "subtask": "Picks up the short wooden board with both arms.",
+    "end_s": 19.3,
+    "status": "done",
+    "uncertain_range": null,
+    "note": "两侧夹爪握住短木板，约 19.3 s 短板整体抬离桌面。"
+  },
+  {
+    "index": 12,
+    "subtask": "Places the short wooden board on the white wooden blocks.",
+    "end_s": 21.0,
+    "status": "done",
+    "uncertain_range": null,
+    "note": "短木板在第三、第四块白块上落定，约 21.0 s 两侧夹爪松开，板身留在支撑块上。"
+  },
+  {
+    "index": 13,
+    "subtask": "Picks up the brown wooden block.",
+    "end_s": 22.9,
+    "status": "done",
+    "uncertain_range": null,
+    "note": "右夹爪在约 22.9 s 抬起画面右侧的棕色积木，之后持块移向塔顶。"
+  },
+  {
+    "index": 14,
+    "subtask": "Places the brown wooden block on the short wooden board.",
+    "end_s": null,
+    "status": "not_done",
+    "uncertain_range": null,
+    "note": "截至 e1 起点 24.6 s，右夹爪在短板上方的接触区域遮挡棕块，未见棕块已独立落定在短板上并松爪的画面。24.4–24.6 s 夹爪仍贴近短板。此处停止标注。"
+  }
+]
