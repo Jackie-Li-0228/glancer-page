@@ -566,3 +566,56 @@ body {
 .rx-onset i { position: absolute; top: 0; bottom: 0; left: 50%; border-left: 1.5px dashed var(--alarm); opacity: .7; }
 .rx-onset span { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font: 10.5px var(--mono); color: var(--alarm); white-space: nowrap; }
 @media (max-width: 860px) { .rx-row { grid-template-columns: 1fr; gap: 10px; } .rx-strip { grid-template-columns: 1fr 1fr 10px 1fr 1fr; gap: 6px; } }
+
+/* ---------- summary: speed and accuracy at a glance ---------- */
+.summary { margin-top: 44px; }
+.sum-card { display: grid; grid-template-columns: 320px 1fr; gap: 36px; align-items: center; padding: 28px 30px; }
+.sum-h { font-family: var(--serif); font-weight: 400; font-variation-settings: "opsz" 72; font-size: 28px; line-height: 1.15; margin: 0 0 22px; letter-spacing: -0.01em; }
+.sum-stat + .sum-stat { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.sum-num { font-size: 48px; font-weight: 500; letter-spacing: -0.03em; line-height: 1; color: var(--glancer); }
+.sum-num .unit { font-size: 22px; margin-left: 3px; }
+.sum-cap { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--sub); }
+.sum-cap span, .sum-cap br + * { color: var(--muted); }
+.sum-plot svg { width: 100%; height: auto; display: block; overflow: visible; }
+#sumSvg .sg { stroke: var(--rule); stroke-width: 1; }
+#sumSvg .sl { font: 11px var(--mono); fill: var(--muted); }
+#sumSvg .sa { font: 11.5px var(--sans, Inter, sans-serif); fill: var(--sub); }
+#sumSvg .sp { opacity: 0; transform: translateY(6px); transform-box: fill-box; transition: opacity .5s, transform .5s; }
+#sumSvg.in .sp { opacity: 1; transform: none; }
+#sumSvg .sp circle { fill: var(--other); stroke: #fff; stroke-width: 1.5; }
+#sumSvg .sp text { font: 12px Inter, sans-serif; fill: var(--sub); }
+#sumSvg .sp.base circle { fill: #D9D7D0; }
+#sumSvg .sp.base text { fill: var(--muted); }
+#sumSvg .sp.ours circle { fill: var(--glancer); }
+#sumSvg .sp.ours text { fill: var(--glancer); font-weight: 600; font-size: 13px; }
+#sumSvg .sarrow { stroke: var(--glancer); stroke-width: 1.4; stroke-dasharray: 3 3; fill: none; opacity: 0; transition: opacity .4s .9s; }
+#sumSvg .sarrowhead { fill: var(--glancer); opacity: 0; transition: opacity .4s .9s; }
+#sumSvg.in .sarrow, #sumSvg.in .sarrowhead { opacity: .8; }
+.sum-foot { max-width: 1064px; margin: 10px auto 0; text-align: right; }
+.per-set { max-width: 860px; margin: 18px auto 0; text-align: center; }
+.per-set > summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--sub); padding: 7px 14px; border: 1px solid var(--rule); border-radius: 999px; background: var(--panel); }
+.per-set > summary::-webkit-details-marker { display: none; }
+.per-set > summary::after { content: "+"; color: var(--glancer); }
+.per-set[open] > summary::after { content: "−"; }
+.per-set > summary:hover { border-color: var(--glancer); color: var(--ink); }
+.per-set-body { margin-top: 22px; }
+.summary > .per-set { display: block; }
+.summary { text-align: center; }
+.summary .sum-card, .summary .per-set-body { text-align: left; }
+
+/* TL;DR as small text */
+.tldr { padding-top: 40px; }
+.tldr-text { font-size: 15px; line-height: 1.65; color: var(--sub); margin: 0; }
+.tldr-text b { font-size: 12px; letter-spacing: .06em; color: var(--glancer); margin-right: 6px; font-weight: 500; }
+
+/* supplementary video dialog */
+.vid-dlg { border: 0; padding: 0; background: transparent; max-width: min(1100px, 92vw); width: 100%; overflow: visible; }
+.vid-dlg::backdrop { background: rgba(22, 24, 29, .78); }
+.vid-dlg video { width: 100%; display: block; border-radius: 10px; background: #000; }
+.vid-close { position: absolute; right: 0; top: -34px; background: none; border: 0; color: #fff; font-size: 13px; cursor: pointer; opacity: .85; }
+.vid-close:hover { opacity: 1; }
+
+@media (max-width: 860px) {
+  .sum-card { grid-template-columns: 1fr; gap: 20px; padding: 22px 20px; }
+  .sum-foot { text-align: left; }
+}

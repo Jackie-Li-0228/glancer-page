@@ -208,28 +208,6 @@ fetch('data/hero_tower.json').then(r => r.json()).then(d => {
   }), {threshold: 0.15}).observe(document.querySelector('.monitor'));
 }
 
-/* ---------- 01 speed: ticks show how many checks fit in one second ---------- */
-(() => {
-  const box = document.querySelector('.speed'); if (!box) return;
-  box.querySelectorAll('.sp-ticks').forEach((t, r) => {
-    const ms = +t.dataset.ms;
-    for (let k = 0; k * ms <= 1000; k++) {
-      const b = document.createElement('b');
-      b.style.left = `calc(${(k * ms / 10).toFixed(2)}% - ${k * ms >= 1000 ? 1.4 : 0}px)`;
-      b.style.transitionDelay = (0.5 + r * 0.2 + k * ms / 1000 * 0.9).toFixed(2) + 's';
-      t.appendChild(b);
-    }
-  });
-  const x = document.getElementById('spX');
-  onceVisible(box, () => {
-    if (reduced) return;
-    const t0 = performance.now(), D = 1400;
-    const step = now => { const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3);
-      x.textContent = (1 + 6.3 * e).toFixed(1); if (u < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  }, 0.3);
-})();
-
 /* ---------- dividers: ruler lights up once in view ---------- */
 // Ticks sit on the same 12 px grid as the fixed top ruler, and the flag sits where the
 // top ruler's fill will be when this divider reaches the top of the screen, so the two line up.
@@ -350,7 +328,67 @@ document.getElementById('setInfo').innerHTML = SETS[0].info;
 chips.querySelector('.chip').classList.add('on');
 const _draw = draw;
 draw = function () { if (resultsShown) _draw(); };
-onceVisible(document.getElementById('results'), () => { resultsShown = true; setTimeout(_draw, 250); }, 0.3);
+// the per-set bars sit in a closed <details>; draw them when it is opened
+document.getElementById('perSet').addEventListener('toggle', e => {
+  if (e.target.open) { resultsShown = true; setTimeout(_draw, 60); }
+});
+
+/* ---------- summary: average accuracy vs time per check ---------- */
+(() => {
+  const svg = document.getElementById('sumSvg'); if (!svg) return;
+  const sets = SETS.filter(x => !x.sep);
+  const avg = i => sets.reduce((a, x) => a + x.ba[i], 0) / sets.length;
+  // MODELS order: 0-5 baselines, 6 base, 7 Glancer, 8 Glancer streaming
+  const P = MODELS.map((m, i) => ({name: m[0].replace(/ [†‡]$/, ''), t: m[1], a: avg(i), kind: m[2] || 'other'}));
+  P[8].t = 0.029;
+  const best = Math.max(...P.slice(0, 6).map(p => p.a));
+  document.getElementById('sumAcc').textContent = P[7].a.toFixed(1);
+  document.getElementById('sumAccVs').textContent = 'best baseline ' + best.toFixed(1);
+  const W = 560, H = 330, L = 46, R = 16, T = 14, B = 44;
+  const x0 = Math.log10(0.02), x1 = Math.log10(5);
+  const X = t => L + (W - L - R) * (Math.log10(t) - x0) / (x1 - x0);
+  const Y = a => T + (H - T - B) * (1 - (a - 50) / 40);
+  [50, 60, 70, 80, 90].forEach(a => {
+    el('line', {x1: L, x2: W - R, y1: Y(a), y2: Y(a), class: 'sg'}, svg);
+    el('text', {x: L - 8, y: Y(a) + 4, 'text-anchor': 'end', class: 'sl'}, svg).textContent = a;
+  });
+  [[0.03, '30 ms'], [0.1, '0.1 s'], [0.3, '0.3 s'], [1, '1 s'], [3, '3 s']].forEach(([t, s]) => {
+    el('line', {x1: X(t), x2: X(t), y1: T, y2: H - B, class: 'sg'}, svg);
+    el('text', {x: X(t), y: H - B + 18, 'text-anchor': 'middle', class: 'sl'}, svg).textContent = s;
+  });
+  el('text', {x: (L + W - R) / 2, y: H - 6, 'text-anchor': 'middle', class: 'sa'}, svg).textContent = 'time per check (log scale) — faster to the left';
+  const ya = el('text', {x: 12, y: (T + H - B) / 2, 'text-anchor': 'middle', class: 'sa', transform: `rotate(-90 12 ${(T + H - B) / 2})`}, svg);
+  ya.textContent = 'avg. balanced accuracy (%)';
+  // acceleration arrow, Glancer -> Glancer streaming
+  const g = P[7], gs = P[8];
+  el('path', {d: `M${X(g.t) - 9},${Y(g.a)} L${X(gs.t) + 12},${Y(gs.a)}`, class: 'sarrow'}, svg);
+  el('path', {d: `M${X(gs.t) + 12},${Y(gs.a)} l7,-4 l0,8 z`, class: 'sarrowhead', transform: `rotate(${Math.atan2(Y(g.a) - Y(gs.a), X(g.t) - X(gs.t)) * 180 / Math.PI} ${X(gs.t) + 12} ${Y(gs.a)})`}, svg);
+  P.forEach((p, i) => {
+    const cls = i >= 7 ? 'ours' : i === 6 ? 'base' : 'other';
+    const gg = el('g', {class: 'sp ' + cls}, svg);
+    gg.style.transitionDelay = (i >= 7 ? 0.5 + (i - 7) * 0.5 : i * 0.06) + 's';
+    el('circle', {cx: X(p.t), cy: Y(p.a), r: i >= 7 ? 7 : 5}, gg);
+    const left = p.t > 2;
+    const lab = i === 7 ? 'Glancer' : i === 8 ? 'Glancer, streaming' : p.name;
+    // far-right points (Gemini) get their label underneath so it does not run into Qwen3.8's
+    const t = left ? el('text', {x: X(p.t), y: Y(p.a) + 19, 'text-anchor': 'middle'}, gg)
+                   : el('text', {x: X(p.t) + 10, y: Y(p.a) + (i === 8 ? -12 : 4), 'text-anchor': 'start'}, gg);
+    t.textContent = lab;
+  });
+  onceVisible(svg, () => svg.classList.add('in'), 0.3);
+})();
+
+/* ---------- Video button opens the supplementary video ---------- */
+(() => {
+  const dlg = document.getElementById('vidDlg'), v = document.getElementById('vidDlgVideo');
+  document.getElementById('vidBtn').addEventListener('click', e => {
+    e.preventDefault(); dlg.showModal(); v.play().catch(() => {});
+  });
+  const close = () => dlg.close();
+  document.getElementById('vidClose').onclick = close;
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+  dlg.addEventListener('close', () => v.pause());
+})();
 
 /* ---------- generic reveal ---------- */
 document.querySelectorAll('[data-reveal]').forEach(n => onceVisible(n, () => n.classList.add('shown'), 0.2));
@@ -448,54 +486,6 @@ function fly(slot, last) {
   ], {duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards'}).onfinish = () => { img.classList.add('in'); f.remove(); };
 }
 onceVisible(document.getElementById('glance'), () => { gStarted = true; play(0); }, 0.35);
-
-/* =========================================================
-   01  Query format: frames slide onto the ruler
-   ========================================================= */
-(() => {
-  const Q = {
-    c: {offs: [-1.5, -1.0, -0.5, 0], img: i => `assets/strip/g_tblock_${i}.jpg`, win: '4 frames · 0.5 s apart',
-        ctx: [['task', 'the full instruction'], ['done', 'subtasks finished so far'], ['now', '“Place the blue T-shaped block on the left side.”']],
-        p: 'p = 0.999', act: 'p ≥ τ → the brain moves to the next subtask'},
-    a: {offs: [-1.75, -1.5, -1.25, -1.0, -0.75, -0.5, -0.25, 0], img: i => `assets/strip/g_cover_${i}.jpg`, win: '8 frames · 0.25 s apart',
-        ctx: [['task', 'the instruction only, here “cover blocks”']],
-        p: 'p = 0.99', act: 'p ≥ τ, two checks in a row → the brain plans a recovery'},
-  };
-  const X = off => 6 + (2 + off) / 2 * 88;                 // % across the ruler
-  const axis = document.getElementById('qAxis'), frames = document.getElementById('qFrames');
-  const ruler = document.getElementById('qRuler'), seg = document.getElementById('qSeg');
-  const ticks = [];
-  for (let i = 0; i <= 16; i++) {
-    const off = -2 + i * 0.125, x = X(off) * 10, big = i % 2 === 0;
-    ticks.push({off, n: el('line', {x1: x, x2: x, y1: big ? 8 : 16, y2: 32, class: 'tk'}, axis)});
-  }
-  el('line', {x1: X(-2) * 10, x2: X(0) * 10, y1: 32, y2: 32, class: 'tk'}, axis);
-  let cur = null, auto = true, timer = 0;
-  function show(k) {
-    if (k === cur) return; cur = k; const q = Q[k];
-    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-    ruler.classList.toggle('a', k === 'a');
-    ticks.forEach(t => t.n.classList.toggle('sel', q.offs.includes(t.off)));
-    document.getElementById('qWin').textContent = q.win;
-    frames.querySelectorAll('.q-fr').forEach(f => { f.classList.add('gone'); setTimeout(() => f.remove(), 500); });
-    q.offs.forEach((off, i) => {
-      const f = document.createElement('div'); f.className = 'q-fr gone';
-      const gap = frames.clientWidth * 0.88 * (q.offs.length === 8 ? 0.125 : 0.25);
-      f.style.height = Math.min(84, gap * 0.94 / 1.5) + 'px';
-      f.style.left = X(0) + '%'; f.style.zIndex = 10 + i;
-      f.innerHTML = `<img src="${q.img(i)}" alt="">`;
-      frames.appendChild(f);
-      setTimeout(() => { f.classList.remove('gone'); f.style.left = X(off) + '%'; }, 80 + (q.offs.length - 1 - i) * 70);
-    });
-    document.getElementById('qCtx').innerHTML = q.ctx.map(([a, b]) => `<span class="ctx-line"><span class="ctx-k">${a}</span>${b}</span>`).join('');
-    const P = document.getElementById('qP'); P.textContent = q.p; P.classList.remove('tick'); void P.offsetWidth; P.classList.add('tick');
-    document.getElementById('qOut').classList.toggle('a', k === 'a');
-    document.getElementById('qAct').textContent = q.act;
-  }
-  seg.querySelectorAll('button').forEach(b => b.onclick = () => { auto = false; clearInterval(timer); show(b.dataset.k); });
-  show('c');
-  onceVisible(ruler, () => { timer = setInterval(() => { if (auto) show(cur === 'c' ? 'a' : 'c'); }, 5000); });
-})();
 
 /* =========================================================
    02  Failure types: share of events (all 50,817 events)
@@ -606,76 +596,6 @@ document.getElementById('bibCopy').onclick = e => {
   navigator.clipboard.writeText(document.getElementById('bibText').textContent).then(() => {
     e.target.textContent = 'copied'; setTimeout(() => e.target.textContent = 'copy', 1500); });
 };
-
-/* =========================================================
-   03b ROC curves (paper Fig. ROC data, envelope on a 161-point FPR grid)
-   ========================================================= */
-fetch('data/roc.json').then(r => r.json()).then(D => {
-  const NAME = {main: 'Glancer', typesafe: 'TypeSafe Jev 1.14', autotrust: 'JEV-27B-VL', qwen: 'Qwen3.8-27B',
-                gemini: 'Gemini Decision', valen: 'Valen-4B', robometer: 'Robometer', robometer_full: 'Robometer, full subtask history'};
-  const COL = {main: '#3949AB', typesafe: '#D08A55', autotrust: '#6FA58A', qwen: '#C9A54A',
-               gemini: '#C98AA6', valen: '#8E86C2', robometer: '#9A8569', robometer_full: '#9A8569'};
-  const grid = document.getElementById('rocGrid');
-  const S = 240, L = 30, T = 8, W = S - L - 8, H = 200;
-  const sx = f => L + W * f, sy = t => T + H * (1 - t);
-  const panels = D.panels.map(P => {
-    const box = document.createElement('div'); box.className = 'roc-p';
-    box.innerHTML = `<p class="t"><b>${P.sub}</b> · n = ${P.n}</p>`;
-    const svg = el('svg', {viewBox: `0 0 ${S} ${T + H + 24}`}); box.appendChild(svg); grid.appendChild(box);
-    const gl = el('g', {class: 'gl'}, svg), ax = el('g', {class: 'ax'}, svg);
-    [0, .5, 1].forEach(v => {
-      el('line', {x1: sx(v), x2: sx(v), y1: T, y2: T + H}, gl); el('line', {x1: L, x2: L + W, y1: sy(v), y2: sy(v)}, gl);
-      el('text', {x: sx(v), y: T + H + 14, 'text-anchor': 'middle'}, ax).textContent = v * 100;
-      el('text', {x: L - 5, y: sy(v) + 3.5, 'text-anchor': 'end'}, ax).textContent = v * 100;
-    });
-    el('line', {x1: sx(0), y1: sy(0), x2: sx(1), y2: sy(1), class: 'diag'}, svg);
-    // band
-    const b = P.band; let bd = `M${sx(b.g[0])},${sy(b.hi[0])}`;
-    b.g.forEach((g, i) => bd += ` L${sx(g)},${sy(b.hi[i])}`);
-    for (let i = b.g.length - 1; i >= 0; i--) bd += ` L${sx(b.g[i])},${sy(b.lo[i])}`;
-    el('path', {d: bd + 'Z', class: 'band'}, svg);
-    const order = Object.keys(P.models).filter(m => m !== 'main').concat('main');
-    const paths = [];
-    order.forEach(m => {
-      const tp = P.models[m].tpr; let d = `M${sx(0)},${sy(tp[0])}`;
-      D.grid.forEach((f, i) => { if (i) d += ` H${sx(f).toFixed(1)} V${sy(tp[i]).toFixed(1)}`; });
-      const p = el('path', {d, class: 'cv ' + m, stroke: COL[m], 'data-m': m}, svg); paths.push(p);
-    });
-    order.forEach(m => { const [fa, rc] = P.models[m].op;
-      el('circle', {cx: sx(fa), cy: sy(rc), r: m === 'main' ? 4.5 : 3.5, fill: COL[m], class: 'op', 'data-m': m}, svg); });
-    // gain arrow at TypeSafe's false-positive rate
-    const [gf, g0, g1] = P.gain, gx = sx(gf), ga = el('g', {class: 'gain'}, svg);
-    el('line', {x1: gx, x2: gx, y1: sy(g0) - 5, y2: sy(g1) + 6, stroke: '#16181D', 'stroke-width': 1.2}, ga);
-    el('path', {d: `M${gx - 3.5},${sy(g1) + 8} L${gx},${sy(g1) + 2} L${gx + 3.5},${sy(g1) + 8}Z`, fill: '#16181D'}, ga);
-    el('text', {x: gx + 6, y: (sy(g0) + sy(g1)) / 2 + 4}, ga).textContent = P.gainLabel;
-    // AUROC of Glancer, bottom right
-    const at = el('text', {x: L + W - 2, y: T + H - 8, 'text-anchor': 'end', class: 'auc', fill: '#3949AB'}, svg);
-    at.textContent = `AUROC ${P.models.main.auc.toFixed(1)}`;
-    return {box, paths};
-  });
-  // legend + hover highlight
-  const leg = document.getElementById('rocLegend');
-  // ordered by mean AUROC over the four panels
-  ['main', 'typesafe', 'autotrust', 'robometer', 'gemini', 'qwen', 'valen'].forEach(m => {
-    const s = document.createElement('span'); if (m === 'main') s.className = 'main';
-    s.innerHTML = m === 'robometer' ? `<i style="background:${COL[m]}"></i><i class="dash" style="color:${COL[m]}"></i>${NAME[m]}` : `<i style="background:${COL[m]}"></i>${NAME[m]}`;
-    s.onmouseenter = () => { grid.classList.add('hl'); grid.querySelectorAll('[data-m]').forEach(n => n.classList.toggle('on', n.dataset.m === m || n.dataset.m === m + '_full')); };
-    s.onmouseleave = () => grid.classList.remove('hl');
-    leg.appendChild(s);
-  });
-  // draw-in animation: baselines first, then Glancer, then band, dots, arrow
-  onceVisible(grid, () => panels.forEach(({box, paths}, k) => {
-    paths.forEach((p, i) => {
-      const len = p.getTotalLength(), main = p.classList.contains('main');
-      if (p.classList.contains('robometer_full')) { setTimeout(() => p.classList.add('in'), (k * 0.12 + 0.5) * 1000); return; }
-      p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
-      p.getBoundingClientRect();
-      p.style.transition = `stroke-dashoffset ${main ? 1.4 : 1.0}s cubic-bezier(.3,.6,.2,1) ${k * 0.12 + (main ? 0.7 : i * 0.06)}s, opacity .25s, stroke-width .25s`;
-      p.style.strokeDashoffset = 0;
-    });
-    setTimeout(() => box.classList.add('drawn'), 1900 + k * 120);
-  }), 0.25);
-});
 
 /* =========================================================
    05  Recorded loop clips with timed overlays (times from the clip JSONs)
