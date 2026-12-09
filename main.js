@@ -181,11 +181,30 @@ fetch('data/hero_tower.json').then(r => r.json()).then(d => {
 });
 if (reduced) { video.pause(); video.currentTime = 25.2; }
 else {
+  // The hero clip must start on its own. A single play() call can be rejected or dropped
+  // (slow first load, background tab, Safari power saving), so keep asking until it plays.
+  const startAt = performance.now() + 1300;          // start after the title intro
+  let started = false, heroVisible = true;
   video.pause();
-  setTimeout(() => { video.currentTime = 0; video.play().catch(() => {}); }, 1300);
+  const want = () => heroVisible && performance.now() >= startAt;
+  const kick = () => {
+    if (!want() || !video.paused) return;
+    if (!started) { started = true; try { video.currentTime = 0; } catch (e) {} }
+    const p = video.play(); if (p) p.catch(() => {});
+  };
+  setTimeout(kick, 1300);
+  ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough'].forEach(ev => video.addEventListener(ev, kick));
+  const watch = setInterval(kick, 400);               // retry for the first 20 s
+  setTimeout(() => clearInterval(watch), 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });
+  addEventListener('pageshow', kick);
+  // last resort: if the browser still blocks autoplay, the first touch, click, key or scroll starts it
+  ['pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach(ev =>
+    addEventListener(ev, kick, {passive: true}));
   // keep looping while visible; pause when scrolled away
   new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) video.play().catch(() => {}); else video.pause();
+    heroVisible = e.isIntersecting;
+    if (heroVisible) kick(); else video.pause();
   }), {threshold: 0.15}).observe(document.querySelector('.monitor'));
 }
 
