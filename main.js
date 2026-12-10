@@ -345,14 +345,11 @@ document.getElementById('perSet').addEventListener('toggle', e => {
   const mean = v => v.reduce((a, b) => a + b, 0) / v.length;
   P[8] = {name: 'Glancer, streaming', t: 0.029, a: mean(ACC.stream)};
   P.push({name: 'single query', t: 0.0524, a: mean(ACC.single)});
-  const best = Math.max(...P.slice(0, 6).map(p => p.a));
-  document.getElementById('sumAcc').textContent = P[7].a.toFixed(1);
-  document.getElementById('sumAccVs').textContent = 'best baseline ' + best.toFixed(1);
-  const W = 560, H = 330, L = 46, R = 16, T = 14, B = 44;
-  const x0 = Math.log10(0.02), x1 = Math.log10(5);
+  const W = 1000, H = 400, L = 58, R = 72, T = 18, B = 50;
+  const x0 = Math.log10(0.021), x1 = Math.log10(4.2);
   const X = t => L + (W - L - R) * (Math.log10(t) - x0) / (x1 - x0);
-  const Y = a => T + (H - T - B) * (1 - (a - 50) / 40);
-  [50, 60, 70, 80, 90].forEach(a => {
+  const Y = a => T + (H - T - B) * (1 - (a - 52) / 36);
+  [55, 60, 65, 70, 75, 80, 85].forEach(a => {
     el('line', {x1: L, x2: W - R, y1: Y(a), y2: Y(a), class: 'sg'}, svg);
     el('text', {x: L - 8, y: Y(a) + 4, 'text-anchor': 'end', class: 'sl'}, svg).textContent = a;
   });
@@ -555,6 +552,71 @@ onceVisible(document.getElementById('glance'), () => { gStarted = true; play(0);
     `<div class="cap-r ${c}" data-v="${v}"><span>${n}</span><span class="tr"><i class="f"></i><span class="v">${v}</span></span></div>`).join('')}</div>`).join('');
   onceVisible(box, () => box.querySelectorAll('.cap-r').forEach(r => {
     const v = +r.dataset.v; r.querySelector('.f').style.width = v + '%'; r.querySelector('.v').style.left = v + '%'; }), 0.3);
+})();
+
+/* =========================================================
+   05b  LIBERO-10: the same episode, timed twice
+   One lane is wall-clock time. Grey blocks are the episode frozen
+   while the brain is called; the rest is the policy actually moving.
+   Numbers: 14.64 -> 5.86 brain calls, 259.2 -> 153.3 s per episode.
+   ========================================================= */
+(() => {
+  const svg = document.getElementById('raceSvg'); if (!svg) return;
+  const W = 540, R = 14, L = 14, TOP = 34, GAP = 104, LANE = 30;
+  const CALL = (259.2 - 153.3) / (14.64 - 5.86);          // ~12.1 s of freeze per brain call
+  const SPAN = 275;                                        // seconds across the lane
+  const X = t => L + (W - L - R) * t / SPAN;
+  const ROWS = [
+    {head: 'The brain checks itself every 1 s', calls: 14.64, total: 259.2, blocks: 15, cls: 'slow'},
+    {head: 'Glancer tells it when a step is done', calls: 5.86, total: 153.3, blocks: 6, cls: 'fast'}
+  ];
+  const fills = [];
+  ROWS.forEach((r, i) => {
+    const y = TOP + i * GAP;
+    el('text', {x: L, y: y - 11, class: 'rc-h'}, svg).textContent = r.head;
+    el('rect', {x: X(0), y, width: X(r.total) - X(0), height: LANE, rx: 4, class: 'rc-lane'}, svg);
+    const clip = el('clipPath', {id: 'rcClip' + i}, svg);
+    const cr = el('rect', {x: X(0), y, width: 0, height: LANE}, clip);
+    const gf = el('g', {'clip-path': `url(#rcClip${i})`}, svg);
+    el('rect', {x: X(0), y, width: X(r.total) - X(0), height: LANE, rx: 4, class: 'rc-fill ' + r.cls}, gf);
+    // freeze blocks, spread evenly through the episode, drawn over the fill
+    const move = r.total - r.blocks * CALL, chunk = move / (r.blocks + 1);
+    let t = chunk;
+    for (let k = 0; k < r.blocks; k++) {
+      el('rect', {x: X(t), y, width: Math.max(1.5, X(CALL) - X(0)), height: LANE, class: 'rc-freeze'}, svg);
+      t += CALL + chunk;
+    }
+    el('line', {x1: X(r.total), x2: X(r.total), y1: y - 6, y2: y + LANE + 6, class: 'rc-end ' + r.cls}, svg);
+    const lab = el('text', {x: X(r.total) + 7, y: y + LANE / 2 + 4, class: 'rc-t ' + r.cls}, svg);
+    const cap = el('text', {x: L, y: y + LANE + 18, class: 'rc-c'}, svg);
+    cap.textContent = `${r.calls.toFixed(1)} brain calls per episode`;
+    fills.push({r, cr, lab, cap, y});
+  });
+  // how much the fast lane saves
+  const yS = TOP + GAP - 34;
+  const saved = el('g', {class: 'rc-save'}, svg);
+  el('line', {x1: X(153.3), x2: X(259.2), y1: yS, y2: yS, class: 'rc-dash'}, saved);
+  [153.3, 259.2].forEach(t => el('line', {x1: X(t), x2: X(t), y1: yS, y2: yS + 5, class: 'rc-dash'}, saved));
+  el('text', {x: (X(153.3) + X(259.2)) / 2, y: yS - 6, 'text-anchor': 'middle', class: 'rc-saveT'}, saved)
+    .textContent = '106 s saved';
+
+  let raf = 0, t0 = 0;
+  const DUR = 4600;
+  const frame = now => {
+    if (!t0) t0 = now;
+    const k = Math.min(1, (now - t0) / DUR), t = k * SPAN;
+    fills.forEach(f => {
+      const d = Math.min(t, f.r.total);
+      f.cr.setAttribute('width', X(d) - X(0));
+      f.lab.textContent = d.toFixed(0) + ' s';
+      f.lab.classList.toggle('done', d >= f.r.total);
+    });
+    svg.classList.toggle('finished', t >= 259.2);
+    if (k < 1) raf = requestAnimationFrame(frame);
+  };
+  const run = () => { cancelAnimationFrame(raf); t0 = 0; svg.classList.remove('finished'); raf = requestAnimationFrame(frame); };
+  onceVisible(svg, run, 0.35);
+  document.getElementById('raceReplay').addEventListener('click', run);
 })();
 
 /* =========================================================
