@@ -43,11 +43,7 @@
 
 <!-- TL;DR -->
 <section class="wrap tldr">
-  <p class="tldr-text"><b class="mono">TL;DR</b> Glancer is a small, fast judge for robot systems.
-    Every fraction of a second, it looks at the latest frames and answers two questions:
-    is the current step done, and has something gone wrong?
-    One check takes 29&nbsp;ms on one GPU.
-    It beats every baseline we tested in both accuracy and speed.</p>
+  <p class="tldr-text"><b class="mono">TL;DR</b> Glancer is a fast judge for robots: from the latest frames, it tells in 29&nbsp;ms whether a step is done or has gone wrong, outperforming every baseline we tested.</p>
 </section>
 
 <!-- Live monitor: video + synchronized scores -->
@@ -271,6 +267,11 @@
     173 head-camera rollouts on an ARX AC-One robot, from three tasks Glancer never saw: a luminol experiment, toasting bread, and getting a drink.
     No real-robot failure data was used in training. An alarm needs two checks in a row above the threshold.
   </p>
+  <div class="rx" id="rx">
+    <div class="rx-head"><span class="label">Three severe failures, checked every 0.5 s</span>
+      <span class="rx-key"><i class="k-tau"></i>alarm threshold 0.95 · two checks in a row</span></div>
+    <div class="rx-rows" id="rxRows"></div>
+  </div>
   <div class="fa-panel">
     <div class="fa-chart">
       <svg id="faSvg" viewBox="0 0 560 360" aria-label="Severe failures caught vs false-alarm rollouts"></svg>
@@ -280,11 +281,6 @@
       <p class="fa-cap">fewer false alarms at the same recall. To catch 24 of 27 severe failures, Glancer raises a false alarm on <b>3 of 126</b> failure-free rollouts. The strongest baseline needs <b>49</b>.</p>
       <div class="fa-legend" id="faLegend"></div>
     </div>
-  </div>
-  <div class="rx" id="rx">
-    <div class="rx-head"><span class="label">Three severe failures, checked every 0.5 s</span>
-      <span class="rx-key"><i class="k-tau"></i>alarm threshold 0.95 · two checks in a row</span></div>
-    <div class="rx-rows" id="rxRows"></div>
   </div>
 </section>
 
@@ -312,7 +308,7 @@
     </div>
     <div class="dgroup">
       <span class="label">Execution anomaly</span>
-      <div class="dnum mono">54,372</div>
+      <div class="dnum mono">54<span class="unit">K</span></div>
       <div class="dsub">queries</div>
       <p class="dp">Failure segments we labeled with start and end times, from RoboDojo, RoboTwin 2.0 and RoboCasa, each paired with a successful rollout of the same task.</p>
     </div>
@@ -339,10 +335,9 @@
 </div>
 <section class="wrap lim" data-reveal>
   <ol class="lim-list">
-    <li><b>Few failures, easy negatives.</b> Failures are only 2.4% of the training mix, and “not done yet” examples come only from the middle of each step. Harder negatives near the end of a step should sharpen the boundary.</li>
-    <li><b>Thresholds can shift.</b> The ranking holds across thresholds, but the best threshold moves a little on new cameras and tasks. A few normal rollouts are enough to pick it.</li>
-    <li><b>A flag is not a fix.</b> In CaP-X Restack, 38 episodes raised an alarm and 22 recovered. The rest depends on how well the brain plans the recovery.</li>
-    <li><b>Only what the camera sees.</b> Glancer reads RGB frames only. It cannot catch force problems that leave no visible motion, such as slipping under full occlusion.</li>
+    <li><b>No single threshold fits all.</b> The best alarm threshold changes with the camera and the task. A new setup needs a few normal rollouts to set it.</li>
+    <li><b>Catching a failure is not fixing it.</b> Glancer only raises the alarm. Whether the robot recovers depends on how well the brain replans.</li>
+    <li><b>More modalities next.</b> Glancer sees only camera images today. Adding signals such as force and touch could catch failures that cameras miss.</li>
   </ol>
 </section>
 

@@ -331,6 +331,7 @@ body {
 .dsplit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 26px; }
 .dgroup { background: var(--panel); border: 1px solid var(--rule); border-radius: 12px; padding: 18px 20px 16px;
   display: flex; flex-direction: column; }
+.dgroup > .label { font-family: var(--serif); font-size: 20px; line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--ink); margin-bottom: 0; }
 .dnum { font-size: 38px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.05; color: var(--glancer); margin-top: 10px; }
 .dnum .unit { font-size: 22px; margin-left: 1px; }
 .dgroup:nth-child(2) .dnum { color: var(--alarm); }
@@ -633,7 +634,8 @@ body {
 }
 
 /* 06 real-robot examples */
-.rx { max-width: 1064px; margin: 34px auto 0; }
+.rx { max-width: 1064px; margin: 0 auto; }
+.rx + .fa-panel { margin-top: 40px; }
 .rx-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
 .rx-key { font-size: 12.5px; color: var(--sub); }
 .rx-key .k-tau { display: inline-block; width: 2px; height: 11px; background: var(--ink); margin-right: 7px; vertical-align: -1px; }
