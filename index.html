@@ -43,10 +43,11 @@
 
 <!-- TL;DR -->
 <section class="wrap tldr">
-  <p class="tldr-text"><b class="mono">TL;DR</b> Glancer is a 4B vision-language judge for robot rollouts.
-    At each check it reads the latest few frames and answers two questions in one forward pass &mdash;
-    is the subtask done, has something gone wrong &mdash; in 29&nbsp;ms on one GPU.
-    The slow VLM brain is called only when an answer flips.</p>
+  <p class="tldr-text"><b class="mono">TL;DR</b> Glancer is a small, fast judge for robot systems.
+    Every fraction of a second, it looks at the latest frames and answers two questions:
+    is the current step done, and has something gone wrong?
+    One check takes 29&nbsp;ms on one GPU.
+    It beats every baseline we tested in both accuracy and speed.</p>
 </section>
 
 <!-- Live monitor: video + synchronized scores -->
@@ -225,21 +226,32 @@
     </div>
     <!-- LIBERO -->
     <div class="loop-card lib-card">
-      <div class="lib-text">
-      <span class="label">Hierarchical VLA · LIBERO-10</span>
-      <h3 class="lt-h">Call the brain only when a step is done</h3>
-      <p class="lt-p">A Qwen3.8-27B brain guides a π0.5 policy. Instead of asking the brain every second, Glancer tells it when to move on.</p>
-      </div>
-      <div class="race">
-        <svg id="raceSvg" viewBox="0 0 540 250" aria-label="Wall-clock time per episode, with the time spent waiting for the brain marked"></svg>
-        <div class="race-foot">
-          <span class="race-key"><i></i>waiting for the brain · one block is one call</span>
-          <button class="race-replay mono" id="raceReplay" type="button">replay</button>
+      <div class="lib-head">
+        <div class="lib-text">
+          <span class="label">Hierarchical VLA · LIBERO-10</span>
+          <h3 class="lt-h">Call the brain only when a step is done</h3>
+          <p class="lt-p">A Qwen3.8-27B brain guides a π0.5 policy, and the robot waits while the brain thinks.
+            Both agents are checked once per simulated second. On the left the brain answers every check; on the right Glancer answers first and calls the brain only when a step is done.</p>
         </div>
+        <ul class="rc-legend">
+          <li><i class="k-act"></i>robot acts</li>
+          <li><i class="k-brain"></i>brain thinks, robot waits</li>
+          <li><i class="k-tick"></i>Glancer checks</li>
+        </ul>
       </div>
-      <div class="lib">
-        <div><b class="mono">90%</b><span>task success, vs 89–93% when the brain checks itself every 1, 3 or 5 s</span></div>
-        <div><b class="mono">2.3 s</b><span>of the episode is Glancer's own checking</span></div>
+      <div class="race" id="race" aria-label="Wall-clock time of one episode, brain checking every second against Glancer gating">
+        <div class="rc-row" data-lane="0">
+          <div class="rc-who who-brain"><div class="rc-vbox"><video src="assets/loop/lib_t9.mp4" poster="assets/loop/lib_t9.jpg" muted playsinline preload="auto"></video><span class="rc-pause"><i></i><i></i></span></div><b>Brain answers every check</b></div>
+          <div class="rc-track"><div class="rc-lane"></div><div class="rc-calls"></div></div>
+        </div>
+        <div class="rc-row" data-lane="1">
+          <div class="rc-who who-glancer"><div class="rc-vbox"><video src="assets/loop/lib_t9.mp4" poster="assets/loop/lib_t9.jpg" muted playsinline preload="auto"></video><span class="rc-pause"><i></i><i></i></span></div><b>Glancer answers first</b></div>
+          <div class="rc-track"><div class="rc-lane"></div><div class="rc-calls"></div><div class="rc-gain"><span class="rc-dashline"></span><b class="g1">41% less time</b><b class="g2">60% fewer brain calls</b><b class="g3">similar task success</b></div></div>
+        </div>
+        <div class="rc-axis"><div class="rc-ticks"></div><div class="rc-axcap">wall-clock time of one episode (s)</div></div>
+      </div>
+      <div class="lib-foot">
+        <button class="race-replay mono" id="raceReplay" type="button">replay</button>
       </div>
     </div>
   </div>
@@ -297,39 +309,21 @@
       <div class="dnum mono">2.80<span class="unit">M</span></div>
       <div class="dsub">queries</div>
       <p class="dp">9 robot and 2 egocentric datasets. Every annotated segment gives one pair: its end frame is a positive, its midpoint a negative.</p>
-      <div class="dshare"><span class="dtrack"><i class="m-comp" style="--w:67.6%"></i></span><span>67.6% of training samples</span></div>
     </div>
     <div class="dgroup">
       <span class="label">Execution anomaly</span>
       <div class="dnum mono">54,372</div>
       <div class="dsub">queries</div>
       <p class="dp">Failure segments we labeled with start and end times, from RoboDojo, RoboTwin 2.0 and RoboCasa, each paired with a successful rollout of the same task.</p>
-      <div class="dshare"><span class="dtrack"><i class="m-anom" style="--w:2.4%"></i></span><span>2.4% of training samples</span></div>
     </div>
     <div class="dgroup">
       <span class="label">Keeping the general skills</span>
       <div class="dnum mono">10</div>
       <div class="dsub">public reasoning datasets</div>
       <p class="dp">Spatial reasoning and causal or physical reasoning, 5 datasets each, plus text-only judgment from a public distillation corpus.</p>
-      <div class="dshare"><span class="dtrack"><i class="m-spat" style="--w:15%"></i><i class="m-caus" style="--w:10%"></i><i class="m-text" style="--w:5%"></i></span><span>30% of training samples</span></div>
     </div>
   </div>
-  <p class="footnote dsplit-foot">Shares are how often each group is sampled during training, not how many queries it holds.</p>
 
-  <div class="stats data-stats" data-reveal>
-    <div class="stat">
-      <div class="stat-num mono">50,817</div>
-      <div class="stat-cap">failure events with start and end times, from RoboDojo, RoboTwin 2.0 and RoboCasa</div>
-    </div>
-    <div class="stat">
-      <div class="stat-num mono">10,768</div>
-      <div class="stat-cap">new training rollout videos from five open VLA policies in two simulators</div>
-    </div>
-    <div class="stat">
-      <div class="stat-num mono">95.7<span class="unit">%</span></div>
-      <div class="stat-cap">of training failure labels confirmed in a blind human audit (97.5% on test, κ = 0.81)</div>
-    </div>
-  </div>
 
   <h3 class="sub-h">What the failures look like</h3>
   <div class="ftypes" id="ftypes"></div>

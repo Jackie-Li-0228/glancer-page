@@ -555,67 +555,100 @@ onceVisible(document.getElementById('glance'), () => { gStarted = true; play(0);
 })();
 
 /* =========================================================
-   05b  LIBERO-10: the same episode, timed twice
-   One lane is wall-clock time. Grey blocks are the episode frozen
-   while the brain is called; the rest is the policy actually moving.
-   Numbers: 14.64 -> 5.86 brain calls, 259.2 -> 153.3 s per episode.
+   05b  LIBERO-10: the same episode, timed twice (design from the supp video)
+   Lane totals are the paper means (Table agentA): 259.2 s vs 153.3 s,
+   14.64 vs 5.86 brain calls, Glancer adds 2.3 s. Each lane lays out one
+   episode with whole calls (15 vs 6) at those totals:
+     15*CALL + ACT = 259.2 ; 6*CALL + ACT + 2.3 = 153.3  ->  CALL 12.02 s, ACT 78.9 s
+   15 checks, one per simulated second. Glancer call positions follow the
+   video's logged t9 episode (start, after checks 7, 8, 14, 15) plus one more.
    ========================================================= */
 (() => {
-  const svg = document.getElementById('raceSvg'); if (!svg) return;
-  const W = 540, R = 14, L = 14, TOP = 34, GAP = 104, LANE = 30;
-  const CALL = (259.2 - 153.3) / (14.64 - 5.86);          // ~12.1 s of freeze per brain call
-  const SPAN = 275;                                        // seconds across the lane
-  const X = t => L + (W - L - R) * t / SPAN;
-  const ROWS = [
-    {head: 'The brain checks itself every 1 s', calls: 14.64, total: 259.2, blocks: 15, cls: 'slow'},
-    {head: 'Glancer tells it when a step is done', calls: 5.86, total: 153.3, blocks: 6, cls: 'fast'}
-  ];
-  const fills = [];
-  ROWS.forEach((r, i) => {
-    const y = TOP + i * GAP;
-    el('text', {x: L, y: y - 11, class: 'rc-h'}, svg).textContent = r.head;
-    el('rect', {x: X(0), y, width: X(r.total) - X(0), height: LANE, rx: 4, class: 'rc-lane'}, svg);
-    const clip = el('clipPath', {id: 'rcClip' + i}, svg);
-    const cr = el('rect', {x: X(0), y, width: 0, height: LANE}, clip);
-    const gf = el('g', {'clip-path': `url(#rcClip${i})`}, svg);
-    el('rect', {x: X(0), y, width: X(r.total) - X(0), height: LANE, rx: 4, class: 'rc-fill ' + r.cls}, gf);
-    // freeze blocks, spread evenly through the episode, drawn over the fill
-    const move = r.total - r.blocks * CALL, chunk = move / (r.blocks + 1);
-    let t = chunk;
-    for (let k = 0; k < r.blocks; k++) {
-      el('rect', {x: X(t), y, width: Math.max(1.5, X(CALL) - X(0)), height: LANE, class: 'rc-freeze'}, svg);
-      t += CALL + chunk;
-    }
-    el('line', {x1: X(r.total), x2: X(r.total), y1: y - 6, y2: y + LANE + 6, class: 'rc-end ' + r.cls}, svg);
-    const lab = el('text', {x: X(r.total) + 7, y: y + LANE / 2 + 4, class: 'rc-t ' + r.cls}, svg);
-    const cap = el('text', {x: L, y: y + LANE + 18, class: 'rc-c'}, svg);
-    cap.textContent = `${r.calls.toFixed(1)} brain calls per episode`;
-    fills.push({r, cr, lab, cap, y});
+  const race = document.getElementById('race'); if (!race) return;
+  const CALL = (259.2 - 153.3 + 2.3) / 9, ACT = 259.2 - 15 * CALL, CHUNK = ACT / 15, TICK = 2.3 / 15;
+  const TMAX = 275;
+  const laneA = []; for (let i = 0; i < 15; i++) laneA.push({k: 'brain', d: CALL}, {k: 'act', d: CHUNK});
+  const B_CALLS = [4, 7, 8, 14, 15];
+  const laneB = [{k: 'brain', d: CALL}];
+  for (let i = 1; i <= 15; i++) { laneB.push({k: 'act', d: CHUNK}, {k: 'tick', d: TICK}); if (B_CALLS.includes(i)) laneB.push({k: 'brain', d: CALL}); }
+  const pct = t => (100 * t / TMAX) + '%';
+
+  const ticks = race.querySelector('.rc-ticks');
+  [0, 50, 100, 150, 200, 250].forEach(v => { const s = document.createElement('span'); s.style.left = pct(v); s.textContent = v; ticks.appendChild(s); });
+
+  const lanes = [laneA, laneB].map((segs, li) => {
+    const row = race.querySelector(`.rc-row[data-lane="${li}"]`);
+    const lane = row.querySelector('.rc-lane'), calls = row.querySelector('.rc-calls');
+    const vbox = row.querySelector('.rc-vbox'), video = row.querySelector('video');
+    let acc = 0;
+    const items = segs.map(s => {
+      const a = acc; acc += s.d;
+      const n = document.createElement('div');
+      n.className = s.k === 'tick' ? 'rc-dia' : 'rc-seg s-' + s.k;
+      n.style.left = pct(a);
+      lane.appendChild(n);
+      return {...s, a, b: acc, n};
+    });
+    const total = acc;
+    const head = document.createElement('div'); head.className = 'rc-head'; lane.appendChild(head);
+    const flag = document.createElement('div'); flag.className = 'rc-flag'; flag.style.left = pct(total); lane.appendChild(flag);
+    const fin = document.createElement('div'); fin.className = 'rc-fin' + (total > 0.85 * TMAX ? ' left' : ''); fin.style.left = pct(total);
+    fin.innerHTML = (li ? 153.3 : 259.2).toFixed(1) + '<span>s</span>'; lane.appendChild(fin);
+    const actTotal = items.filter(x => x.k === 'act').reduce((a, x) => a + x.d, 0);
+    return {items, total, lane, calls, vbox, video, actTotal, nCalls: -1};
   });
-  // how much the fast lane saves
-  const yS = TOP + GAP - 34;
-  const saved = el('g', {class: 'rc-save'}, svg);
-  el('line', {x1: X(153.3), x2: X(259.2), y1: yS, y2: yS, class: 'rc-dash'}, saved);
-  [153.3, 259.2].forEach(t => el('line', {x1: X(t), x2: X(t), y1: yS, y2: yS + 5, class: 'rc-dash'}, saved));
-  el('text', {x: (X(153.3) + X(259.2)) / 2, y: yS - 6, 'text-anchor': 'middle', class: 'rc-saveT'}, saved)
-    .textContent = '106 s saved';
+  // the gap the Glancer lane saves, drawn on its own row
+  const gain = race.querySelector('.rc-gain');
+  gain.style.left = pct(lanes[1].total); gain.style.width = `calc(${pct(lanes[0].total)} - ${pct(lanes[1].total)})`;
+
+  const draw = clock => {
+    lanes.forEach(L => {
+      let act = 0, active = null, nCalls = 0;
+      L.items.forEach(x => {
+        const on = clock > x.a;
+        if (x.k === 'tick') { x.n.classList.toggle('on', on); }
+        else x.n.style.width = on ? `calc(${pct(Math.min(clock, x.b) - x.a)} - 1px)` : '0';
+        if (on && x.k === 'brain') nCalls++;
+        if (x.k === 'act' && on) act += Math.min(clock, x.b) - x.a;
+        if (on && clock <= x.b) active = x.k;
+      });
+      const done = clock >= L.total;
+      L.lane.classList.toggle('finished', done);
+      L.lane.querySelector('.rc-head').style.left = pct(Math.min(clock, L.total));
+      L.vbox.classList.toggle('wait', !done && active === 'brain');
+      L.vbox.classList.toggle('tick', !done && active === 'tick');
+      L.vbox.classList.toggle('done', done);
+      if (L.video.readyState >= 1 && L.video.duration) {
+        const vt = Math.min(L.video.duration - 0.05, (act / L.actTotal) * L.video.duration);
+        if (Math.abs(L.video.currentTime - vt) > 0.02) L.video.currentTime = vt;
+      }
+      if (nCalls !== L.nCalls) {
+        if (nCalls < L.nCalls || L.nCalls < 0) L.calls.innerHTML = '<span></span>';
+        const lab = L.calls.querySelector('span');
+        for (let k = Math.max(0, L.nCalls); k < nCalls; k++) L.calls.insertBefore(document.createElement('i'), lab);
+        lab.textContent = `${nCalls} brain call${nCalls === 1 ? '' : 's'}`;
+        L.nCalls = nCalls;
+      }
+    });
+    race.classList.toggle('finished', clock >= lanes[0].total);
+  };
 
   let raf = 0, t0 = 0;
-  const DUR = 4600;
+  const DUR = 11000;
   const frame = now => {
     if (!t0) t0 = now;
-    const k = Math.min(1, (now - t0) / DUR), t = k * SPAN;
-    fills.forEach(f => {
-      const d = Math.min(t, f.r.total);
-      f.cr.setAttribute('width', X(d) - X(0));
-      f.lab.textContent = d.toFixed(0) + ' s';
-      f.lab.classList.toggle('done', d >= f.r.total);
-    });
-    svg.classList.toggle('finished', t >= 259.2);
+    const k = Math.min(1, (now - t0) / DUR);
+    draw(k * TMAX);
     if (k < 1) raf = requestAnimationFrame(frame);
   };
-  const run = () => { cancelAnimationFrame(raf); t0 = 0; svg.classList.remove('finished'); raf = requestAnimationFrame(frame); };
-  onceVisible(svg, run, 0.35);
+  const run = () => {
+    cancelAnimationFrame(raf); t0 = 0;
+    if (reduced) { draw(TMAX); return; }
+    lanes.forEach(L => { L.nCalls = -1; }); draw(0);
+    raf = requestAnimationFrame(frame);
+  };
+  draw(0);
+  onceVisible(race, run, 0.35);
   document.getElementById('raceReplay').addEventListener('click', run);
 })();
 
